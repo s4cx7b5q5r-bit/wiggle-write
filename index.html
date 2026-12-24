@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Wiggle Write</title>
-<meta name="claude:search" content="A letter and number tracing game for young children, played with a finger on a tablet. The player leads a cartoon snail along big letters, numbers 0 to 99 or a typed name, following moving dots. The real line shows, with wobbles outside the path in muddy brown, then one to three stars, stickers, flowers and new snail shells. Sunny green lawn look. Also known as a handwriting practice, letter formation or pattern learning game.">
+<meta name="claude:search" content="A letter and number tracing game for young children, played with a finger on a tablet. The player leads a cartoon snail along big letters, numbers 0 to 99 or a typed name, following moving dots. The real line shows, with wobbles outside the path in muddy brown, then one to three stars, stickers, flowers, new snail shells and animal friends who move into a garden. Sunny green lawn look. Also known as a handwriting practice, letter formation or pattern learning game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -50,6 +50,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--berry);outline-
 #homebar .plain{background:var(--cream);box-shadow:0 6px 0 #4f8d1c;font-size:19px;padding:12px 20px}
 #bar{position:absolute;inset:0 0 auto;display:flex;gap:12px;align-items:center;pointer-events:none;
  padding:calc(12px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left))}
+#bar.g button:not(#homeBtn),#bar.g i{display:none}#bar.g{justify-content:flex-start}
 #bar button{pointer-events:auto}#bar i{flex:1}
 #dotBtn{width:auto;border-radius:30px;padding:0 18px;grid-auto-flow:column;gap:10px;font-weight:800;font-size:18px}
 #dotBtn[aria-pressed=false]{background:#cfe6ae}
@@ -63,6 +64,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--berry);outline-
  <div id="tiles"></div>
  <div id="homebar">
   <div class="seg" role="group" aria-label="Big or small letters"><button id="upBtn">ABC</button><button id="loBtn">abc</button></div>
+  <button class="btn plain" id="gardenBtn">My garden</button>
   <button class="btn plain" id="bookBtn">Sticker book</button>
   <button class="btn plain" id="setBtn">Grown-ups</button>
  </div>
@@ -102,7 +104,14 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--berry);outline-
 .stk.no{opacity:.35;box-shadow:none}
 .stk em{position:absolute;right:-4px;top:-6px;background:var(--berry);color:#fff;font-style:normal;border-radius:14px;padding:2px 8px;font-size:15px}
 .card h3{margin:16px 0 4px;font-size:22px;text-align:left}
+#win .row{position:sticky;bottom:-26px;background:var(--cream);margin:12px -26px -26px;padding:12px 26px 26px}
+#newf{display:flex;align-items:center;justify-content:center;gap:14px;background:#cdeea2;border-radius:26px;padding:10px 16px;margin-bottom:14px;font-size:21px;font-weight:800;line-height:1.2}
+#newf canvas{width:128px;height:120px;flex:none;animation:hop .7s ease-in-out infinite alternate}#newf p{margin:0;text-align:left}
+@keyframes hop{to{transform:translateY(-8px)}}@keyframes spin{50%{transform:scale(1.35) rotate(14deg)}}
+#pic .hit svg{animation:spin .45s}#pic .hit{opacity:1}#pic .word{background:none;padding:0 20px;font-size:inherit;line-height:inherit}#pic .word.hit{animation:spin .5s}
+#pic .bugs .seen{background:#ffe99a;border-radius:16px}
 .shells{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+#friends>div{background:#fff;border-radius:20px;padding:8px 6px 10px;font-size:15px;line-height:1.2}#friends .no canvas{filter:brightness(0) opacity(.2)}
 .shells button{background:#fff;border-radius:20px;padding:8px 6px 10px;font-size:15px;line-height:1.2;box-shadow:0 4px 0 #dccfa6}
 .shells button[aria-pressed=true]{background:var(--sun)}
 .shells canvas{width:100px;height:74px;display:block;margin:auto}
@@ -112,11 +121,11 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--berry);outline-
 .opt .seg{box-shadow:none;background:#efe4bf;flex:none}.opt .seg button{font-size:16px;padding:8px 14px;min-height:44px}
 #nameIn{width:100%;font-size:26px;font-weight:800;padding:12px 16px;border:3px solid var(--deep);border-radius:18px;background:#fff;-webkit-user-select:text;user-select:text;text-align:center}
 </style>
-<div class="veil" id="win" hidden><section class="card"><div id="res"><canvas id="mine" aria-label="Your drawing"></canvas><div><div id="stars"></div><p id="tip"></p></div></div><h2 id="winT"></h2><div id="pic"></div><p id="won"></p><div class="row"><button class="btn" id="wAgain">Again</button><button class="btn go" id="wNext">Next</button></div></section></div>
+<div class="veil" id="win" hidden><section class="card"><div id="res"><canvas id="mine" aria-label="Your drawing"></canvas><div><div id="stars"></div><p id="tip"></p></div></div><div id="newf" hidden><canvas width="320" height="300"></canvas><p></p></div><h2 id="winT"></h2><div id="pic"></div><p id="won"></p><div class="row"><button class="btn" id="wAgain">Again</button><button class="btn go" id="wNext">Next</button></div></section></div>
 <div class="veil" id="pick" hidden><section class="card big"><h2>Pick one</h2><div class="seg" id="pickSeg"><button data-k="L">Letters</button><button data-k="N">Numbers</button></div><div class="grid" id="pickGrid"></div><button class="btn" data-close>Back</button></section></div>
-<div class="veil" id="book" hidden><section class="card big"><h2>Sticker book</h2><p id="bookN" style="margin:0"></p><h3>Snail shells</h3><div class="shells" id="shells"></div><div id="bookG"></div><button class="btn" data-close>Back</button></section></div>
+<div class="veil" id="book" hidden><section class="card big"><h2>Sticker book</h2><p id="bookN" style="margin:0"></p><h3>Garden friends</h3><div class="shells" id="friends"></div><h3>Snail shells</h3><div class="shells" id="shells"></div><div id="bookG"></div><button class="btn" data-close>Back</button></section></div>
 <div class="veil" id="name" hidden><section class="card"><h2>Write a name</h2><p style="margin:0 0 14px">Any name or word, up to 8 letters. Use a capital first, then small letters, for a real name.</p><input id="nameIn" maxlength="8" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" aria-label="Name or word"><div class="row"><button class="btn" data-close>Back</button><button class="btn go" id="nameGo">Draw it</button></div></section></div>
-<div class="veil" id="set" hidden><section class="card"><h2>Grown-ups</h2><div id="opts"></div><p style="font-size:15px;text-align:left">Letters follow the usual UK school strokes: start at the top, and take curves like c, a, d and o anticlockwise. Some schools vary a few letters, such as k and y.</p><div class="row"><button class="btn" id="wipe">Clear stickers</button><button class="btn go" data-close>Done</button></div></section></div>
+<div class="veil" id="set" hidden><section class="card"><h2>Grown-ups</h2><div id="opts"></div><p style="font-size:15px;text-align:left">Letters follow the usual UK school strokes: start at the top, and take curves like c, a, d and o anticlockwise. Some schools vary a few letters, such as k and y.</p><div class="row"><button class="btn" id="wipe">Clear rewards</button><button class="btn go" data-close>Done</button></div></section></div>
 
 <script>
 const $=i=>document.getElementById(i);
@@ -213,7 +222,7 @@ function glyphs(str,col='#d81e5b'){
 
 /* ---------- saved settings ---------- */
 const KEY='snail-trail-v1';
-let st={dots:true,sound:true,voice:true,easy:true,lower:false,name:'',shell:0,got:{},best:{}};
+let st={dots:true,sound:true,voice:true,easy:true,lower:false,name:'',shell:0,got:{},best:{},fr:{},run:0};
 try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const total=()=>Object.values(st.got).reduce((a,b)=>a+b,0);
@@ -226,6 +235,59 @@ const PENTA=[0,2,4,7,9],pitch=n=>262*2**((PENTA[n%5]+12*Math.floor(n/5))/12);
 const fanfare=()=>[0,2,3,5,7,8,10].forEach((n,i)=>note(pitch(n),i*.09,.45,.15));
 function say(t){if(!st.voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t),vs=speechSynthesis.getVoices();u.lang='en-GB';const v=vs.find(v=>v.lang==='en-GB'&&/kate|serena|martha|stephanie/i.test(v.name))||vs.find(v=>/^en[-_]GB/.test(v.lang));if(v)u.voice=v;u.rate=.88;u.pitch=1.15;speechSynthesis.speak(u)}catch(e){}}
 addEventListener('pointerdown',wake,true);addEventListener('pointerup',wake,true);
+
+/* ---------- garden friends: each one is won by a different achievement ---------- */
+const count=t=>Object.keys(st.got).filter(t).length,every=a=>a.every(c=>st.got[c]);
+const FR=[
+{k:'bee',n:'Bee',how:'Get three stars',f:[784,880,784],at:[.2,.24],ok:x=>x.stars===3},
+{k:'butterfly',n:'Butterfly',how:'Fix a wobbly one with Again',f:[1047,1319],at:[.74,.22],ok:x=>x.fixed},
+{k:'robin',n:'Robin',how:'Write a name',f:[1175,1397,1175,1568],at:[.47,.3],ok:()=>count(s=>/^[a-z]{2,}$/i.test(s))>0},
+{k:'hedgehog',n:'Hedgehog',how:'Three stars, three times in a row',f:[330,392],at:[.15,.72],ok:x=>x.run>=3},
+{k:'mole',n:'Mole',how:'Win a sticker with the dots off',f:[196,262],at:[.38,.62],ok:x=>x.blind},
+{k:'mouse',n:'Mouse',how:'Draw five numbers bigger than 9',f:[1568,1760],at:[.6,.75],ok:()=>count(s=>/^\d\d$/.test(s))>=5},
+{k:'frog',n:'Frog',how:'Draw every number from 1 to 9',f:[147,196,147],at:[.83,.66],ok:()=>every([...'123456789'])},
+{k:'owl',n:'Owl',how:'Draw the whole alphabet',f:[440,349],at:[.64,.46],ok:()=>every(UP)||every(UP.map(c=>c.toLowerCase()))}];
+const el=(c,x,y,a,b,col,r=0)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,a,b,r,0,7);c.fill()};
+const poly=(c,col,...p)=>{c.fillStyle=col;c.beginPath();for(let i=0;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.closePath();c.fill()};
+const curve=(c,col,w,d)=>{c.strokeStyle=col;c.lineWidth=w;c.lineCap=c.lineJoin='round';c.stroke(new Path2D(d))};
+const eye=(c,x,y,q=6)=>{el(c,x,y,q,q,'#17360f');el(c,x-q*.3,y-q*.35,q*.35,q*.35,'#fff')};
+const ANIMAL={
+bee(c,t){const w=Math.sin(t*30)*.25;el(c,-8,-34,15,25,'#ffffffcc',-.5+w);el(c,14,-34,15,25,'#ffffffcc',.4-w);poly(c,'#17360f',-42,-6,-56,0,-42,6);
+ c.save();c.beginPath();c.ellipse(0,0,44,30,0,0,7);c.clip();c.fillStyle='#ffd23e';c.fillRect(-50,-40,100,80);c.fillStyle='#3a2a12';c.fillRect(-26,-40,13,80);c.fillRect(-2,-40,13,80);el(c,-4,36,60,18,'#0000001c');c.restore();
+ curve(c,'#3a2a12',4,'M26-24Q30-42 42-42M34-18Q42-34 54-32');eye(c,28,-6);curve(c,'#3a2a12',3,'M26 8Q32 14 38 6');el(c,20,6,5,4,'#ff8d6b')},
+butterfly(c,t){const k=.72+Math.abs(Math.sin(t*5))*.28;c.save();c.scale(k,1);for(const m of[-1,1]){el(c,m*27,-20,27,30,'#e8376f',m*.5);el(c,m*22,22,20,23,'#ff8a1f',-m*.4);el(c,m*29,-22,14,16,'#ffd23e',m*.5);el(c,m*23,23,9,11,'#fff0c4')}c.restore();
+ el(c,0,4,7,36,'#4b2a6b');el(c,0,-34,11,11,'#4b2a6b');curve(c,'#4b2a6b',3.5,'M-4-42Q-8-60-20-60M4-42Q8-60 20-60');el(c,-4,-36,3,3,'#fff');el(c,4,-36,3,3,'#fff');curve(c,'#fff',2,'M-4-29Q0-26 4-29')},
+robin(c,t){curve(c,'#6b4524',4,'M-8 34V50M8 34V50M-14 50H-2M2 50H14');poly(c,'#7a5230',-30,4,-66,-8,-60,14,-28,22);el(c,0,4,38,36,'#8a5f38');el(c,8,10,27,27,'#fff3df');el(c,12,-8,28,25,'#e8501f');el(c,6,-28,22,16,'#8a5f38');poly(c,'#ffb52e',38,-20,56,-13,37,-8);eye(c,20,-19,5);el(c,-16,8,16,22,'#6f4a29',.4+Math.sin(t*6)*.08)},
+hedgehog(c){for(let i=0;i<13;i++){const a=Math.PI*(1.02+i*.075);poly(c,'#5d3d22',-8+Math.cos(a-.09)*42,18+Math.sin(a-.09)*42,-8+Math.cos(a)*62,18+Math.sin(a)*62,-8+Math.cos(a+.09)*42,18+Math.sin(a+.09)*42)}
+ c.fillStyle='#7a5230';c.beginPath();c.arc(-8,18,46,Math.PI*.98,Math.PI*2.02);c.lineTo(38,36);c.lineTo(-50,36);c.fill();for(const[x,y]of[[-34,4],[-18,-12],[2,-10],[-24,18],[-6,6],[12,8]])curve(c,'#b08a5c',4,`M${x} ${y}l-6-9`);
+ el(c,28,20,28,20,'#f3cfa0');poly(c,'#f3cfa0',38,6,62,22,38,36);el(c,61,21,6,6,'#17360f');eye(c,34,14,5);el(c,14,4,8,8,'#e0ad75');curve(c,'#17360f',2.5,'M40 28Q46 32 51 27');el(c,-26,38,10,5,'#e0ad75');el(c,18,39,10,5,'#e0ad75')},
+mole(c,t){const p=Math.sin(t*2)*5;c.save();c.translate(0,p);el(c,0,-2,34,42,'#4d4a63');el(c,0,10,21,24,'#6a6684');for(const m of[-1,1]){el(c,m*30,14,13,9,'#ffb3a8',m*.5);curve(c,'#17360f',3.5,`M${m*14-6}-16Q${m*14}-22 ${m*14+6}-16`)}el(c,0,-7,11,8,'#ff8fa0');curve(c,'#17360f',2.5,'M-7 5Q0 11 7 5');c.restore();el(c,0,42,60,20,'#7a4a25');el(c,-14,36,34,13,'#935c30');el(c,28,40,20,9,'#935c30')},
+mouse(c,t){curve(c,'#ffa9b4',5,`M-40 28Q-72 ${30+Math.sin(t*4)*10}-62-6`);el(c,-8,14,40,28,'#9aa3b5');el(c,-6,24,28,16,'#c5ccd9');el(c,8,-24,17,17,'#9aa3b5');el(c,8,-24,10,10,'#ffb9c4');el(c,36,-22,15,15,'#9aa3b5');el(c,36,-22,9,9,'#ffb9c4');el(c,28,4,27,23,'#aab3c4');el(c,54,8,6,5,'#ff7f92');eye(c,34,-2,5);curve(c,'#6c7485',2,'M46 14l22 4M46 10l22-3');el(c,-20,40,11,5,'#ffb9c4');el(c,14,40,11,5,'#ffb9c4')},
+frog(c,t){el(c,0,44,64,14,'#2b9fe0');el(c,0,42,50,9,'#2f7d32');for(const m of[-1,1]){el(c,m*36,22,18,20,'#3c9a35',m*.5);el(c,m*20,-30,16,16,'#58bf43');el(c,m*20,-31,11,11,'#fff');eye(c,m*20+1,-30,6)}el(c,0,8,42,34,'#58bf43');el(c,0,18,28,20+Math.sin(t*3)*2,'#d9f2a5');curve(c,'#17360f',3.5,'M-24-2Q0 16 24-2');el(c,-31,0,6,4,'#ff8d8d');el(c,31,0,6,4,'#ff8d8d')},
+owl(c,t){el(c,0,50,46,10,'#7a4a25');c.fillStyle='#935c30';c.fillRect(-40,38,80,14);poly(c,'#7b4fa0',-34,-50,-8,-38,-32,-14);poly(c,'#7b4fa0',34,-50,8,-38,32,-14);el(c,0,0,38,43,'#7b4fa0');el(c,0,14,24,26,'#ead9f5');for(const[x,y]of[[-10,8],[4,8],[-3,18],[11,18],[-14,20],[2,28]])curve(c,'#b592cf',3,`M${x-4} ${y}q4 6 8 0`);
+ for(const m of[-1,1]){el(c,m*15,-18,16,16,'#fff');if(t%4<.15)curve(c,'#17360f',4,`M${m*15-8}-18h16`);else eye(c,m*15,-18,8);el(c,m*36,8,9,25,'#623b84',m*.15);el(c,m*11,42,9,5,'#ffb52e')}poly(c,'#ffb52e',-7,-10,7,-10,0,3)}
+};
+function pal(c,k,x,y,s,t){c.save();c.translate(x,y);c.scale(s,s);ANIMAL[k](c,t);c.restore()}
+let garden=false,poke={};
+const spot=f=>{const s=Math.max(.72,Math.min(1.5,Math.min(W/700,H/620))),fly=f.k==='bee'||f.k==='butterfly',m=calm||!fly||!st.fr[f.k]?0:1,q=f.k==='bee'?1:-1.3;return[W*f.at[0]+m*Math.sin(T*.8*q)*W*.06,Math.max(110,f.at[1]*(H-bedH()))+m*Math.cos(T*1.3)*20,s]};
+function drawGarden(t){
+ for(const f of FR){const[x,y,s]=spot(f),u=t-(poke[f.k]??-9),j=u<.9?Math.abs(Math.sin(u*7))*34*(1-u):0;
+  if(st.fr[f.k]){if(f.k!=='bee'&&f.k!=='butterfly')el(cx,x,y+46*s,58*s,11*s,'#17360f30');else el(cx,x,y+100*s,30*s,7*s,'#17360f22');pal(cx,f.k,x,y-j*s,s*(u<.9?1.1:1),t)}
+  else{el(cx,x,y+4,44*s,44*s,'#6fb42d');el(cx,x,y,44*s,44*s,'#b9e680');cx.fillStyle='#3f7d1c';cx.font=`800 ${54*s}px Grandstander,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('?',x,y+4*s)}}
+ const s=.9,x=calm?W*.3:(t*22+W*.3)%(W+200)-100;snail(cx,x,H-bedH()*.55-30*s,s,false,st.shell,t);
+}
+function tapGarden(px,py){
+ for(const f of FR){const[x,y,s]=spot(f);if(Math.hypot(px-x,py-y)<62*s){poke[f.k]=T;if(st.fr[f.k]){f.f.forEach((q,i)=>note(q,i*.12,.22,.15,f.k==='frog'?'sawtooth':'triangle'));burst(x,y-20,8,190);say(f.n)}else{note(262,0,.2);say(`${f.how}, to meet the ${f.n.toLowerCase()}`)}return}}
+ if(py>H-bedH()*1.2){SHAPE='petal';burst(px,py,10,200);note(pitch(Math.floor(px/W*11)),0,.4)}
+}
+/* ---------- things to count, a different one each time ---------- */
+const BUG=[['ladybird','ladybirds','<circle cx="20" cy="9" r="7" fill="#17360f"/><circle cx="20" cy="22" r="15" fill="#e5252a"/><path d="M20 7v30" stroke="#17360f" stroke-width="2.5"/><g fill="#17360f"><circle cx="13" cy="17" r="3"/><circle cx="27" cy="17" r="3"/><circle cx="12" cy="27" r="3"/><circle cx="28" cy="27" r="3"/></g>'],
+['fish','fish','<path d="M28 20l10-10v20z" fill="#e06a00"/><ellipse cx="18" cy="20" rx="16" ry="11" fill="#ff8a1f"/><path d="M16 9.500q5 10 0 21M23 11q4 9 0 18" stroke="#fff" stroke-width="3" fill="none"/><circle cx="9" cy="17" r="2.600" fill="#17360f"/>'],
+['duck','ducks','<path d="M4 23q14 6 18-3h15q0 16-16 16T4 23z" fill="#ffd23e"/><circle cx="25" cy="13" r="9" fill="#ffd23e"/><path d="M32 11l8 3-8 4z" fill="#ff8a1f"/><circle cx="27" cy="11" r="2.200" fill="#17360f"/><path d="M12 26q7 5 14-1" stroke="#e0a800" stroke-width="2.500" fill="none"/>'],
+['butterfly','butterflies','<ellipse cx="11" cy="14" rx="9" ry="10" fill="#8a55d8"/><ellipse cx="29" cy="14" rx="9" ry="10" fill="#8a55d8"/><ellipse cx="13" cy="28" rx="7" ry="8" fill="#ff5c8a"/><ellipse cx="27" cy="28" rx="7" ry="8" fill="#ff5c8a"/><rect x="18" y="8" width="4" height="26" rx="2" fill="#2d1745"/>'],
+['strawberry','strawberries','<path d="M20 38Q3 24 7 13q13-7 26 0 4 11-13 25z" fill="#e5252a"/><path d="M20 12L9 8l7-1 4-6 4 6 7 1z" fill="#2f7d32" stroke="#2f7d32" stroke-width="2" stroke-linejoin="round"/><g fill="#ffe99a"><circle cx="14" cy="18" r="1.500"/><circle cx="26" cy="18" r="1.500"/><circle cx="20" cy="23" r="1.500"/><circle cx="15" cy="27" r="1.500"/><circle cx="25" cy="27" r="1.500"/></g>'],
+['star','stars','<path d="M20 3l5.300 11.300 12 1.500-8.800 8.400 2.300 12.100L20 30.300 9.200 36.300l2.300-12.100-8.800-8.400 12-1.500z" fill="#ffc61a" stroke="#d18f00" stroke-width="2" stroke-linejoin="round"/>']];
+let bugI=Math.floor(Math.random()*BUG.length),SHAPE='star';
 
 /* ---------- drawing ---------- */
 const cv=$('cv'),cx=cv.getContext('2d'),bg=document.createElement('canvas'),bx=bg.getContext('2d'),ink=document.createElement('canvas'),ix=ink.getContext('2d');
@@ -307,13 +369,13 @@ function place(){
 function frame(ms){
  const t=ms/1000,dt=Math.min(.05,t-T);T=t;
  cx.setTransform(1,0,0,1,0,0);cx.drawImage(bg,0,0);cx.setTransform(D,0,0,D,0,0);
- if(!game){
+ if(!game&&garden)drawGarden(t);else if(!game){
   const s=Math.min(1.05,Math.max(.8,W/640)),x=calm?W*.3:((t*26+W*.3+120*s)%(W+240*s))-120*s,y=H-bedH()*.55-30*s;
   cx.lineCap='round';cx.strokeStyle='#ffffffaa';cx.lineWidth=9*s;cx.beginPath();cx.moveTo(-20,y+38*s);cx.lineTo(x-45*s,y+38*s);cx.stroke();
   snail(cx,x,y,s,false,st.shell,t);
  }else drawGame(t);
  parts=parts.filter(p=>(p.l-=dt)>0);
- for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=p.g*dt;cx.globalAlpha=Math.min(1,p.l*2);cx.fillStyle=p.c;star(cx,p.x,p.y,p.r);cx.fill()}cx.globalAlpha=1;
+ for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=p.g*dt;cx.globalAlpha=Math.min(1,p.l*2);cx.fillStyle=cx.strokeStyle=p.c;bit(p)}cx.globalAlpha=1;
  requestAnimationFrame(frame);
 }
 function drawGame(t){
@@ -342,19 +404,24 @@ function drawGame(t){
  const idle=(f&&!calm)||t-g.last>5&&!g.done?Math.sin(t*9)*5:0,hop=g.done&&!calm?Math.abs(Math.sin(t*7))*18:0,sz=Math.max(.52,Math.min(1.05,k*.2));
  snail(cx,g.sx+idle,g.sy-hop-12*sz,sz,g.flip,st.shell,t,g.done||g.on);
 }
-function burst(x,y,n,v=260){if(calm)n=Math.min(n,6);const c=['#ffd23e','#ff5c8a','#fff','#3aa5ef','#8a55d8','#ff8a1f'];for(let i=0;i<n;i++){const a=Math.random()*7,q=v*(.3+Math.random());parts.push({x,y,vx:Math.cos(a)*q,vy:Math.sin(a)*q-v*.5,g:520,l:.6+Math.random()*.8,r:5+Math.random()*9,c:c[i%6]})}}
+function bit(p){const{x,y,r,s}=p,c=cx;
+ if(s==='bubble'){c.lineWidth=3;c.beginPath();c.arc(x,y,r*1.3,0,7);c.stroke();el(c,x-r*.4,y-r*.5,r*.3,r*.3,'#fff')}
+ else if(s==='heart'){c.beginPath();c.moveTo(x,y+r);c.bezierCurveTo(x-r*2,y-r*.3,x-r*.8,y-r*1.4,x,y-r*.4);c.bezierCurveTo(x+r*.8,y-r*1.4,x+r*2,y-r*.3,x,y+r);c.fill()}
+ else if(s==='petal'){c.beginPath();c.ellipse(x,y,r*1.2,r*.6,p.l*5,0,7);c.fill()}
+ else{star(c,x,y,r);c.fill()}}
+function burst(x,y,n,v=260){if(calm)n=Math.min(n,6);const c=['#ffd23e','#ff5c8a','#fff','#3aa5ef','#8a55d8','#ff8a1f'];for(let i=0;i<n;i++){const a=Math.random()*7,q=v*(.3+Math.random());parts.push({s:SHAPE,x,y,vx:Math.cos(a)*q,vy:Math.sin(a)*q-v*.5,g:520,l:.6+Math.random()*.8,r:5+Math.random()*9,c:c[i%6]})}}
 
 /* ---------- play ---------- */
 let mode=null;const pts=new Map();
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const letters=()=>st.lower?UP.map(c=>c.toLowerCase()):[...UP];
 const decks={n9:()=>[...'123456789'],n99:()=>shuffle([...Array(100).keys()].map(String)),az:letters,mix:()=>shuffle(letters())};
-function begin(kind,one){mode={kind,deck:one?[one]:decks[kind](),i:0};show(null);$('home').hidden=true;$('bar').hidden=false;$('skipBtn').hidden=mode.deck.length<2;load()}
+function begin(kind,one){garden=false;$('bar').classList.remove('g');mode={kind,deck:one?[one]:decks[kind](),i:0};show(null);$('home').hidden=true;$('bar').hidden=false;$('skipBtn').hidden=mode.deck.length<2;load()}
 function speakName(s){return/^\d+$/.test(s)?'Number '+s:s.length>1?s:(s===s.toUpperCase()?'Big letter ':'Little letter ')+s.toUpperCase()}
-function load(mind){
+function load(mind,prev){
  const str=mode.deck[mode.i];let x=0,y0=1e9,y1=-1e9;
  const g=[...str].map(ch=>{const q=S[ch],dx=x-q.x0;x+=q.x1-q.x0+28;y0=Math.min(y0,q.y0);y1=Math.max(y1,q.y1);return q.st.map(s=>({rev:s.rev,o:s.o.map(p=>[p[0]+dx,p[1]])}))});
- game={str,g,w:x-28,y0,y1,a:0,b:0,p:0,hue:Math.random()*360,last:T,done:false,flip:false,sx:0,sy:0,ticks:0,nag:0,ink:[],in:0,out:0,miss:{},mind,finger:null};
+ game={str,g,w:x-28,y0,y1,a:0,b:0,p:0,hue:Math.random()*360,last:T,done:false,flip:false,sx:0,sy:0,ticks:0,nag:0,ink:[],in:0,out:0,miss:{},mind,prev:prev||0,blind:!st.dots,finger:null};
  for(const p of pts.values())p.live=false;
  place();const q=g[0][0].o[0];game.sx=game.ox+q[0]*game.k;game.sy=game.oy+q[1]*game.k;
  paintBg();paintInk();say(mind&&Object.keys(mind).length?'Go slowly on the orange bits':speakName(str));
@@ -392,25 +459,29 @@ function strokeDone(){
  if(g.a>=g.g.length)finish();
 }
 function finish(){
- const g=game;g.done=true;const acc=g.in/((g.in+g.out)||1),lv=st.easy?[.62,.87]:[.75,.95],stars=g.in+g.out?1+(acc>=lv[0])+(acc>=lv[1]):3,win=stars>1,before=total();
+ const g=game;g.done=true;const acc=g.in/((g.in+g.out)||1),lv=st.easy?[.62,.87]:[.75,.95],stars=g.in+g.out>0?1+(acc>=lv[0])+(acc>=lv[1]):3,win=stars>1,before=total();
  g.stars=stars;st.best[g.str]=Math.max(st.best[g.str]||0,stars);if(win)st.got[g.str]=(st.got[g.str]||0)+1;save();paintBg();
+ st.run=stars===3?st.run+1:0;
+ const feat={stars,run:st.run,fixed:g.prev&&stars>g.prev,blind:g.blind},pals=win?FR.filter(f=>!st.fr[f.k]&&f.ok(feat)):[],nf=pals.find(f=>['butterfly','mole','hedgehog'].includes(f.k))||pals[0];
+ if(nf)st.fr[nf.k]=1;save();SHAPE=['star','bubble','heart','petal'][Math.floor(Math.random()*4)];
  if(stars===3)fanfare();else[0,2,4].forEach((n,i)=>note(pitch(n),i*.14,.4,.13));
  if(win)for(let i=0;i<(stars===3?5:2);i++)setTimeout(()=>burst(W*(.15+Math.random()*.7),H*(.2+Math.random()*.35),16,330),i*170);
  const pr=stars===3?PRAISE[Math.floor(Math.random()*PRAISE.length)]:'',up=g.str.toUpperCase(),w=g.str.length===1&&WORDS[up],num=/^\d+$/.test(g.str);
  let line='',html='';
- if(w){line=up==='X'?'X is at the end of fox':`${up} is for ${w[0]}`;html=w[1]}
- else if(num){const n=+g.str;line=n===0?'Zero ladybirds. They all flew away!':n===1?'1 ladybird':`${n} ladybirds`;html=bugs(n)}
+ if(w){line=up==='X'?'X is at the end of fox':`${up} is for ${w[0]}`;html=`<button class="word" data-w="${w[0]}" aria-label="${w[0]}">${w[1]}</button>`}
+ else if(num){const n=+g.str;bugI=(bugI+1+Math.floor(Math.random()*(BUG.length-1)))%BUG.length;const b=BUG[bugI];line=n===0?`Zero ${b[1]}. They’ve all gone!`:`${n} ${b[n===1?0:1]}`;html=bugs(n)}
  else{line=`You wrote ${g.str}!`;html=`<div class="nm">${glyphs(g.str)}</div>`}
  const sh=!win?-1:SHELLS.findIndex(s=>s.at>before&&s.at<=before+1),last=mode.i>=mode.deck.length-1;
  setTimeout(()=>{if(game!==g)return;
   $('winT').textContent=win?line:'';$('pic').innerHTML=win?html:'';$('pic').hidden=$('winT').hidden=!win;
   $('stars').innerHTML=[1,2,3].map(i=>starSvg(i<=stars)).join('');$('stars').setAttribute('aria-label',stars+' of 3 stars');$('tip').textContent=TIPS[stars];mine();
+  $('newf').hidden=!nf;$('won').hidden=!!nf&&sh<1;if(nf){const c=$('newf').firstChild,x=c.getContext('2d');x.clearRect(0,0,320,300);pal(x,nf.k,160,150,2.1,1);$('newf').lastChild.textContent=`${nf.n} has moved into your garden!`}
   $('wAgain').classList.toggle('go',!win);$('wNext').classList.toggle('go',win);
   if(sh>0){st.shell=sh;save()}
   const nx=SHELLS.find(s=>s.at>before+(win?1:0)),left=nx?nx.at-before-1:0;
   $('won').textContent=!win?'Two stars wins a sticker':sh>0?`New ${SHELLS[sh].n.toLowerCase()} shell for your snail!`:last&&mode.deck.length>1?'You finished them all!':nx?`${left} more for a new snail shell`:'Another flower for the garden';
   $('wNext').textContent=last?(mode.deck.length>1?'Play again':'Home'):'Next';
-  show('win');say(`${pr} ${stars<3?TIPS[stars]:''} ${win?line:''}${sh>0?'. And a new shell for your snail!':''}`)},1500);
+  show('win');say(`${pr} ${stars<3?TIPS[stars]:''} ${win?line:''}${sh>0?'. And a new shell for your snail!':''}${nf?`. And ${nf.n.toLowerCase()} has moved into your garden!`:''}`)},1500);
 }
 const starSvg=on=>`<svg class="${on?'on':''}" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4l5 11 12 1.300-9 8 2.600 12L20 30.200 9.400 36.300 12 24.300 3 16.300 15 15z"/></svg>`;
 /* a small copy of exactly what she drew */
@@ -422,15 +493,21 @@ function mine(){const g=game,c=$('mine'),x=c.getContext('2d');let x0=-12,x1=g.w+
  for(const q of g.ink)seg(x,q)}
 function bugs(n){
  if(!n)return'';const col=Math.min(n,n<=10?5:10),sz=n<=10?70:Math.min(42,(Math.min(W,560)-130)/10);
- const b=i=>`<button data-n="${i}" aria-label="Ladybird ${i}" style="animation-delay:${Math.min(i*.12,1.8)}s"><svg viewBox="0 0 40 40"><circle cx="20" cy="9" r="7" fill="#17360f"/><circle cx="20" cy="22" r="15" fill="#e5252a"/><path d="M20 7v30" stroke="#17360f" stroke-width="2.5"/><g fill="#17360f"><circle cx="13" cy="17" r="3"/><circle cx="27" cy="17" r="3"/><circle cx="12" cy="27" r="3"/><circle cx="28" cy="27" r="3"/></g></svg></button>`;
+ const b=i=>`<button data-n="${i}" aria-label="${BUG[bugI][0]} ${i}" style="animation-delay:${Math.min(i*.12,1.8)}s"><svg viewBox="0 0 40 40">${BUG[bugI][2]}</svg></button>`;
  return`<div class="bugs" style="grid-template-columns:repeat(${col},${sz}px)">${Array.from({length:n},(_,i)=>b(i+1)).join('')}</div>`;
 }
-$('pic').onclick=e=>{const b=e.target.closest('[data-n]');if(b){say(b.dataset.n);note(pitch(b.dataset.n%11))}};
+/* tapping: count the creatures in any order, or make the picture jump */
+$('pic').onclick=e=>{const b=e.target.closest('button');if(!b)return;b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');b.style.animationDelay='0s';
+ if(b.dataset.w){say(b.dataset.w);[0,4,7].forEach((n,i)=>note(pitch(n),i*.07));return}
+ const all=$('pic').querySelectorAll('[data-n]');if(!b.classList.contains('seen')){b.classList.add('seen');const n=$('pic').querySelectorAll('.seen').length;note(pitch((n-1)%11));
+  if(n===all.length&&n>1){fanfare();say(`${n}! You counted them all!`)}else say(String(n))}};
 function next(){if(!mode)return;if(mode.i>=mode.deck.length-1){if(mode.deck.length<2)return goHome();mode.deck=decks[mode.kind]();mode.i=0}else mode.i++;show(null);load()}
-function goHome(){game=null;mode=null;show(null);$('bar').hidden=true;$('home').hidden=false;try{speechSynthesis.cancel()}catch(e){}paintBg()}
+function openGarden(){goHome();garden=true;$('home').hidden=true;$('bar').hidden=false;$('bar').classList.add('g');const n=FR.filter(f=>st.fr[f.k]).length;say(n?'Tap your garden friends':'Tap a question mark to see who is hiding')}
+$('gardenBtn').onclick=openGarden;
+function goHome(){garden=false;$('bar').classList.remove('g');game=null;mode=null;show(null);$('bar').hidden=true;$('home').hidden=false;try{speechSynthesis.cancel()}catch(e){}paintBg()}
 
 /* every touch is tracked, so a resting palm doesn't block the drawing finger */
-cv.addEventListener('pointerdown',e=>{e.preventDefault();if(!game)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}const f={px:e.clientX,py:e.clientY,live:false};pts.set(e.pointerId,f);draw(f,f.px,f.py,true)});
+cv.addEventListener('pointerdown',e=>{e.preventDefault();if(!game){if(garden)tapGarden(e.clientX,e.clientY);return}try{cv.setPointerCapture(e.pointerId)}catch(_){}const f={px:e.clientX,py:e.clientY,live:false};pts.set(e.pointerId,f);draw(f,f.px,f.py,true)});
 cv.addEventListener('pointermove',e=>{const f=pts.get(e.pointerId);if(!f||!game)return;const ev=e.getCoalescedEvents?.()||[];
  for(const q of ev.length?ev:[e]){const x=f.px,y=f.py,dx=q.clientX-x,dy=q.clientY-y,n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/(game.k*4)));
   for(let i=1;i<=n;i++)draw(f,x+dx*i/n,y+dy*i/n);
@@ -459,6 +536,7 @@ function drawBook(){
  const n=total();$('bookN').textContent=n?`${n} drawing${n>1?'s':''} finished`:'Finish a drawing to win your first sticker';
  $('shells').innerHTML=SHELLS.map((s,i)=>`<button data-i="${i}" class="${n<s.at?'no':''}" aria-pressed="${st.shell===i}" ${n<s.at?'disabled':''}><canvas width="200" height="148"></canvas>${n<s.at?`${s.at-n} to go`:s.n}</button>`).join('');
  [...$('shells').querySelectorAll('canvas')].forEach((c,i)=>snail(c.getContext('2d'),100,90,1.25,false,i,0));
+ $('friends').innerHTML=FR.map(f=>`<div class="${st.fr[f.k]?'':'no'}"><canvas width="200" height="148"></canvas>${st.fr[f.k]?f.n:f.how}</div>`).join('');[...$('friends').querySelectorAll('canvas')].forEach((c,i)=>pal(c.getContext('2d'),FR[i].k,100,78,1.12,1));
  const sec=(h,a)=>`<h3>${h}</h3><div class="grid">${a.map(s=>`<div class="stk ${st.got[s]?'':'no'}">${glyphs(s,st.got[s]?'#d81e5b':'#8a8a70')}${st.got[s]?`<em>${st.got[s]}</em><u>${starSvg(1).repeat(st.best[s]||0)}</u>`:''}</div>`).join('')}</div>`;
  const known=new Set([...UP,...UP.map(c=>c.toLowerCase()),...'0123456789']),got=Object.keys(st.got),big=got.filter(s=>/^\d\d$/.test(s)),nm=got.filter(s=>!known.has(s)&&!/^\d+$/.test(s));
  $('bookG').innerHTML=(nm.length?sec('Names and words',nm):'')+sec('Numbers',[...'0123456789',...big])+sec('Big letters',UP)+sec('Little letters',UP.map(c=>c.toLowerCase()));
@@ -466,17 +544,17 @@ function drawBook(){
 $('shells').onclick=e=>{const b=e.target.closest('[data-i]');if(b&&!b.disabled){st.shell=+b.dataset.i;save();note(784);const y=$('book').querySelector('.card').scrollTop;drawBook();$('book').querySelector('.card').scrollTop=y}};
 $('bookBtn').onclick=()=>{drawBook();show('book')};
 const OPT=[['dots','Moving dots','Dots that flow the way to draw','On','Off'],['easy','Tracing help','Careful needs a neater line for each star','Easy','Careful'],['voice','Talking','Says each letter and number','On','Off'],['sound','Sound effects','Notes and fanfares','On','Off']];
-function drawSet(){$('opts').innerHTML=OPT.map(([k,n,d,a,b])=>`<div class="opt"><span>${n}<small>${d}</small></span><div class="seg"><button data-o="${k}" data-v="1" aria-pressed="${!!st[k]}">${a}</button><button data-o="${k}" data-v="" aria-pressed="${!st[k]}">${b}</button></div></div>`).join('');$('wipe').textContent='Clear stickers';$('wipe').dataset.sure=''}
+function drawSet(){$('opts').innerHTML=OPT.map(([k,n,d,a,b])=>`<div class="opt"><span>${n}<small>${d}</small></span><div class="seg"><button data-o="${k}" data-v="1" aria-pressed="${!!st[k]}">${a}</button><button data-o="${k}" data-v="" aria-pressed="${!st[k]}">${b}</button></div></div>`).join('');$('wipe').textContent='Clear rewards';$('wipe').dataset.sure=''}
 $('opts').onclick=e=>{const b=e.target.closest('[data-o]');if(b){st[b.dataset.o]=!!b.dataset.v;save();drawSet();dotBtn()}};
 $('setBtn').onclick=()=>{drawSet();show('set')};
-$('wipe').onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Tap again to clear';return}st.got={};st.best={};st.shell=0;save();paintBg();drawSet();b.textContent='Cleared'};
+$('wipe').onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Tap again to clear';return}st.got={};st.best={};st.fr={};st.run=0;st.shell=0;save();paintBg();drawSet();b.textContent='Cleared'};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{document.activeElement?.blur();show(null)});
 $('nameGo').onclick=()=>{const v=$('nameIn').value.normalize('NFD').replace(/[^A-Za-z]/g,'').slice(0,8);if(!v){$('nameIn').focus();return}st.name=v;save();$('nameIn').blur();drawHome();begin('name',v)};
 $('nameIn').onkeydown=e=>{if(e.key==='Enter')$('nameGo').click()};
 const dotBtn=()=>$('dotBtn').setAttribute('aria-pressed',st.dots);
-$('dotBtn').onclick=()=>{st.dots=!st.dots;save();dotBtn()};
+$('dotBtn').onclick=()=>{st.dots=!st.dots;if(game&&st.dots)game.blind=false;save();dotBtn()};
 $('homeBtn').onclick=goHome;$('sayBtn').onclick=()=>game&&say(speakName(game.str));
-$('againBtn').onclick=()=>game&&!game.done&&load();$('wAgain').onclick=()=>{const m=game?.miss;show(null);load(m)};
+$('againBtn').onclick=()=>game&&!game.done&&load();$('wAgain').onclick=()=>{const m=game?.miss,p=game?.stars;show(null);load(m,p)};
 $('skipBtn').onclick=()=>game&&!game.done&&next();$('wNext').onclick=next;
 
 new ResizeObserver(resize).observe(document.body);
