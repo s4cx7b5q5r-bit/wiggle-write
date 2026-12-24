@@ -91,6 +91,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--berry);outline-
 #win .btn{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:15px;padding:8px 24px;min-width:104px}
 #win .btn svg{width:42px;height:42px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:560px){#win .row{flex-wrap:nowrap;gap:9px}#win .btn{min-width:0;flex:1;padding:8px 4px;font-size:14px}}
+#win .btn.gold{background:#fff;box-shadow:0 6px 0 #dccfa6}
 #win .btn.moon{background:#2b3a8f;color:#fff;box-shadow:0 6px 0 #18225c}
 #wipe,#vWipe{position:relative;overflow:hidden;isolation:isolate;font-size:17px}
 #vGrid button{font-size:28px;font-weight:800;height:62px}#vGrid .has{background:#cdeea2}#vGrid .rec{background:var(--berry);color:#fff}#vGrid .wide{grid-column:span 2;font-size:18px}
@@ -123,6 +124,12 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--berry);outline-
 @keyframes hop{to{transform:translateY(-8px)}}@keyframes spin{50%{transform:scale(1.35) rotate(14deg)}}
 #pic .hit svg{animation:spin .45s}#pic .hit{opacity:1}#pic .word{background:none;padding:0 20px;font-size:inherit;line-height:inherit}#pic .word.hit{animation:spin .5s}
 #pic .bugs .seen{background:#ffe99a;border-radius:16px}
+#frame{background:#5a1030f2}#fBox{position:relative;max-width:100%;text-align:center;animation:pop .5s cubic-bezier(.3,1.6,.6,1)}
+#frame .x{position:absolute;top:calc(14px + env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));margin:0}
+#fIn{padding:clamp(18px,4vmin,38px);background:linear-gradient(135deg,#ffe58a,#d99a12 30%,#ffe9a0 50%,#c98608 72%,#ffdf75);border-radius:14px;box-shadow:inset 0 0 0 5px #a86b00,inset 0 0 0 11px #ffe9a0,0 16px 0 #2b0616;line-height:0}
+#fPic{box-shadow:0 0 0 6px #7a4d00;max-width:100%}
+#fBy{display:inline-block;margin:26px 0 0;background:#ffdf75;border:3px solid #a86b00;border-radius:10px;padding:6px 22px;font-size:24px;font-weight:800}
+#gal{display:flex;flex-wrap:wrap;gap:12px}#gal button{padding:9px;background:linear-gradient(135deg,#ffe58a,#d99a12 50%,#ffdf75);border-radius:8px;line-height:0;box-shadow:0 4px 0 #a86b00}
 .shells{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
 #friends>div{background:#fff;border-radius:20px;padding:8px 6px 10px;font-size:15px;line-height:1.2}#friends .no canvas{filter:brightness(0) opacity(.2)}
 .shells button{background:#fff;border-radius:20px;padding:8px 6px 10px;font-size:15px;line-height:1.2;box-shadow:0 4px 0 #dccfa6}
@@ -134,9 +141,10 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--berry);outline-
 .opt .seg{box-shadow:none;background:#efe4bf;flex:none}.opt .seg button{font-size:16px;padding:8px 14px;min-height:44px}
 #nameIn{width:100%;font-size:26px;font-weight:800;padding:12px 16px;border:3px solid var(--deep);border-radius:18px;background:#fff;-webkit-user-select:text;user-select:text;text-align:center}
 </style>
-<div class="veil" id="win" hidden><section class="card"><div id="res"><canvas id="mine" aria-label="Your drawing"></canvas><div><div id="stars"></div><p id="tip"></p></div></div><div id="newf" hidden><canvas width="320" height="300"></canvas><p></p></div><h2 id="winT"></h2><div id="pic"></div><p id="won"></p><div class="row"><button class="btn" id="wAgain"></button><button class="btn moon" id="wMoon"></button><button class="btn go" id="wNext"></button></div></section></div>
+<div class="veil" id="win" hidden><section class="card"><div id="res"><canvas id="mine" aria-label="Your drawing"></canvas><div><div id="stars"></div><p id="tip"></p></div></div><div id="newf" hidden><canvas width="320" height="300"></canvas><p></p></div><h2 id="winT"></h2><div id="pic"></div><p id="won"></p><div class="row"><button class="btn" id="wAgain"></button><button class="btn gold" id="wFrame"></button><button class="btn moon" id="wMoon"></button><button class="btn go" id="wNext"></button></div></section></div>
+<div class="veil" id="frame" hidden><button class="x" id="fX" aria-label="Close"><svg viewBox="0 0 32 32"><path d="M6 6l20 20M26 6L6 26"/></svg></button><div id="fBox"><div id="fIn"><canvas id="fPic" aria-label="Framed drawing"></canvas></div><p id="fBy"></p></div></div>
 <div class="veil" id="pick" hidden><section class="card big"><button class="x" data-close aria-label="Close"><svg viewBox="0 0 32 32"><path d="M6 6l20 20M26 6L6 26"/></svg></button><h2>Pick one</h2><div class="seg" id="pickSeg"><button data-k="L">Letters</button><button data-k="N">Numbers</button></div><div class="grid" id="pickGrid"></div></section></div>
-<div class="veil" id="book" hidden><section class="card big"><button class="x" data-close aria-label="Close"><svg viewBox="0 0 32 32"><path d="M6 6l20 20M26 6L6 26"/></svg></button><h2>Sticker book</h2><p id="bookN" style="margin:0"></p><h3>Garden friends</h3><div class="shells" id="friends"></div><h3>Snail shells</h3><div class="shells" id="shells"></div><div id="bookG"></div></section></div>
+<div class="veil" id="book" hidden><section class="card big"><button class="x" data-close aria-label="Close"><svg viewBox="0 0 32 32"><path d="M6 6l20 20M26 6L6 26"/></svg></button><h2>Sticker book</h2><p id="bookN" style="margin:0"></p><div id="galBox"><h3>Framed drawings</h3><div id="gal"></div></div><h3>Garden friends</h3><div class="shells" id="friends"></div><h3>Snail shells</h3><div class="shells" id="shells"></div><div id="bookG"></div></section></div>
 <div class="veil" id="name" hidden><section class="card"><button class="x" data-close aria-label="Close"><svg viewBox="0 0 32 32"><path d="M6 6l20 20M26 6L6 26"/></svg></button><h2>Write a name</h2><p style="margin:0 0 14px">Any name or word, up to 8 letters. Use a capital first, then small letters, for a real name.</p><input id="nameIn" maxlength="8" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" aria-label="Name or word"><div class="row"><button class="btn go" id="nameGo">Draw it</button></div></section></div>
 <div class="veil" id="set" hidden><section class="card"><button class="x" data-close aria-label="Close"><svg viewBox="0 0 32 32"><path d="M6 6l20 20M26 6L6 26"/></svg></button><h2>Grown-ups</h2><div id="opts"></div><p style="font-size:15px;text-align:left">Letters follow the usual UK school strokes: start at the top, and take curves like c, a, d and o anticlockwise. Some schools vary a few letters, such as k and y.</p><div class="row"><button class="btn" id="nameBtn">Change the name</button><button class="btn go" id="voiceBtn">Record your voice</button><button class="btn" id="wipe">Hold to clear rewards</button></div></section></div>
 
@@ -145,7 +153,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--berry);outline-
 <script>
 const $=i=>document.getElementById(i);
 /* ---------- letter and number strokes, in drawing order. Top 0, baseline 100, tails 140 ---------- */
-const IC={talk:'M6 8h28v19H19l-8 8v-8H6zM13 15h14M13 21h9',again:'M10 15a13 13 0 1 1-2 9M8 5v11h11',next:'M7 20h25M22 9l11 11-11 11',home:'M5 20 20 6l15 14M10 18v16h20V18',gift:'M6 17h28v18H6zM4 11h32v6H4zM20 11v24M20 11Q10 2 10 8q0 3 10 3Q30 11 30 8q0-6-10 3',moon:'M27 25A13 13 0 1 1 17 7a11 11 0 0 0 10 18z',sun:'M20 12a8 8 0 1 0 .1 0M20 3v3M20 34v3M3 20h3M34 20h3M8 8l2 2M30 30l2 2M32 8l-2 2M8 32l2-2',star:'M20 4l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z',on:'M6 15v10h6l9 8V7l-9 8zM27 14q5 6 0 12M32 9q9 11 0 22',off:'M6 15v10h6l9 8V7l-9 8zM27 15l9 10M36 15l-9 10',lock:'M10 18h20v16H10zM14 18v-5a6 6 0 0 1 12 0v5',look:'M17 6a11 11 0 1 0 .1 0M25 25l10 10'};
+const IC={talk:'M6 8h28v19H19l-8 8v-8H6zM13 15h14M13 21h9',again:'M10 15a13 13 0 1 1-2 9M8 5v11h11',next:'M7 20h25M22 9l11 11-11 11',home:'M5 20 20 6l15 14M10 18v16h20V18',gift:'M6 17h28v18H6zM4 11h32v6H4zM20 11v24M20 11Q10 2 10 8q0 3 10 3Q30 11 30 8q0-6-10 3',moon:'M27 25A13 13 0 1 1 17 7a11 11 0 0 0 10 18z',sun:'M20 12a8 8 0 1 0 .1 0M20 3v3M20 34v3M3 20h3M34 20h3M8 8l2 2M30 30l2 2M32 8l-2 2M8 32l2-2',star:'M20 4l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z',on:'M6 15v10h6l9 8V7l-9 8zM27 14q5 6 0 12M32 9q9 11 0 22',off:'M6 15v10h6l9 8V7l-9 8zM27 15l9 10M36 15l-9 10',lock:'M10 18h20v16H10zM14 18v-5a6 6 0 0 1 12 0v5',frame:'M5 7h30v26H5zM11 13h18v14H11zM13 26l5-6 4 4 3-3 4 5',look:'M17 6a11 11 0 1 0 .1 0M25 25l10 10'};
 const icon=n=>`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
 const RND='C14 44 4 56 4 72 C4 88 14 100 28 100 C40 100 48 90 48 74';
 const G={
@@ -217,7 +225,33 @@ z:['M5 44 L46 44 L4 100 L48 100'],
 '⑦':['M62 52 C62 42 46 42 44 54 C42 70 66 74 76 58 C88 34 62 16 42 24 C14 34 10 72 32 88 C58 106 96 96 106 62']
 };
 const SQ={'①':['A line, straight down','Down goes the rain','🌧️'],'②':['A line, across','Choo choo! Along the track','🚂'],'③':['A zigzag','Zigzag, like lightning','⚡️'],'④':['A wave','A big splashy wave','🌊'],'⑤':['A circle','Round, like a ball','🏀'],'⑥':['Loop the loop','Loop the loop! Wheee','🎢'],'⑦':['A spiral','Curly, like a snail','🐌']};
-const WORDS={A:['apple','🍎'],B:['butterfly','🦋'],C:['cat','🐱'],D:['dog','🐶'],E:['elephant','🐘'],F:['fish','🐟'],G:['grapes','🍇'],H:['hat','🎩'],I:['insect','🐛'],J:['jigsaw','🧩'],K:['kite','🪁'],L:['lion','🦁'],M:['moon','🌙'],N:['nose','👃'],O:['octopus','🐙'],P:['penguin','🐧'],Q:['queen','👸'],R:['rainbow','🌈'],S:['snail','🐌'],T:['tiger','🐯'],U:['umbrella','☔️'],V:['violin','🎻'],W:['whale','🐳'],X:['fox','🦊'],Y:['yo-yo','🪀'],Z:['zebra','🦓']};
+const WORDS=Object.fromEntries(`A apple 🍎,ant 🐜
+B butterfly 🦋,banana 🍌,bear 🐻,balloon 🎈
+C cat 🐱,carrot 🥕,cake 🍰,car 🚗
+D dog 🐶,duck 🦆,dinosaur 🦕
+E elephant 🐘,egg 🥚
+F fish 🐟,frog 🐸,fire engine 🚒
+G grapes 🍇,goat 🐐,gorilla 🦍,guitar 🎸
+H hat 🎩,horse 🐴,hedgehog 🦔,hamster 🐹
+I insect 🐛
+J jigsaw 🧩,jeans 👖
+K kite 🪁,key 🔑,kangaroo 🦘,koala 🐨
+L lion 🦁,lemon 🍋,lollipop 🍭
+M moon 🌙,monkey 🐵,mushroom 🍄
+N nose 👃,noodles 🍜,nuts 🥜
+O octopus 🐙,orange 🍊,otter 🦦
+P penguin 🐧,pizza 🍕,pig 🐷,parrot 🦜
+Q queen 👸
+R rainbow 🌈,robot 🤖,rabbit 🐰,rocket 🚀
+S snail 🐌,sock 🧦,sandwich 🥪,sun ☀️
+T tiger 🐯,tomato 🍅,teddy 🧸,tent ⛺️
+U umbrella ☔️,underpants 🩲
+V violin 🎻,volcano 🌋,van 🚐
+W whale 🐳,watermelon 🍉,wizard 🧙
+X fox 🦊,box 📦
+Y yo-yo 🪀,yawn 🥱
+Z zebra 🦓`.split('\n').map(l=>[l[0],l.slice(2).split(',').map(w=>{const i=w.lastIndexOf(' ');return[w.slice(0,i),w.slice(i+1)]})]));
+const seenW={},wordFor=c=>{const a=WORDS[c],b=a.filter(w=>w!==seenW[c]);return seenW[c]=(b.length?b:a)[Math.floor(Math.random()*(b.length||1))]};
 const SHELLS=[{n:'Raspberry',at:0,c:'#e8376f',l:'#fff0f4',p:'swirl'},{n:'Spotty',at:3,c:'#2b9fe0',l:'#fff',p:'spots'},{n:'Stripy',at:8,c:'#ff8a1f',l:'#7a2c00',p:'stripes'},{n:'Starry',at:15,c:'#5a35b8',l:'#ffe45c',p:'stars'},{n:'Rainbow',at:25,c:'#ff4d5e',l:'#fff',p:'rainbow'},{n:'Golden',at:40,c:'#ffc61a',l:'#a86b00',p:'crown'}];
 const PRAISE=['Brilliant!','Super snailing!','Lovely writing!','Hooray!','Wowzers!','Look at that!','Top wiggling!','Give yourself a clap!','Fantastic!','High five!'];
 const TIPS=['','Good try! It went a bit wiggly. Let’s do it again, nice and slowly.','Nearly! Have another go at the muddy bits.','Right on the path!'];
@@ -246,9 +280,10 @@ function glyphs(str,col='#d81e5b'){
 
 /* ---------- saved settings ---------- */
 const KEY='snail-trail-v1';
-let st={dots:true,sound:true,voice:true,easy:true,lower:false,name:'',shell:0,got:{},best:{},fr:{},run:0,at:{},gift:{},mute:false};
+let st={dots:true,sound:true,voice:true,easy:true,lower:false,name:'',shell:0,got:{},best:{},fr:{},run:0,at:{},gift:{},gal:[],mute:false};
 try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 for(const k of['got','best','fr','at','gift'])if(!st[k]||typeof st[k]!=='object')st[k]={};
+if(!Array.isArray(st.gal))st.gal=[];
 if(st.v!==2){st.v=2;st.lower=true}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const total=()=>Object.values(st.got).reduce((a,b)=>a+b,0);
@@ -256,20 +291,27 @@ const total=()=>Object.values(st.got).reduce((a,b)=>a+b,0);
 /* ---------- sound ---------- */
 let ac;
 function wake(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){}}
-function note(f,t=0,d=.25,v=.16,type='triangle'){if(!st.sound||st.mute||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+.01);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d+.05)}
+/* everything goes through a limiter, so overlapping sounds never jump in volume */
+let lim=null;
+const out=()=>{if(!lim){lim=ac.createDynamicsCompressor();lim.threshold.value=-16;lim.ratio.value=12;lim.attack.value=.003;lim.connect(ac.destination)}return lim};
+function note(f,t=0,d=.25,v=.16,type='triangle'){if(!st.sound||st.mute||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+.01);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(out());o.start(s);o.stop(s+d+.05)}
 const PENTA=[0,2,4,7,9],pitch=n=>262*2**((PENTA[n%5]+12*Math.floor(n/5))/12);
 /* rude noises: a low buzz with a flutter on it */
-function buzz(f0,f1,d,flut=26,t=0){if(!st.sound||st.mute||!ac)return;const o=ac.createOscillator(),l=ac.createOscillator(),lg=ac.createGain(),lp=ac.createBiquadFilter(),g=ac.createGain(),s=ac.currentTime+t;o.type='sawtooth';o.frequency.setValueAtTime(f0,s);o.frequency.linearRampToValueAtTime(f1,s+d);l.frequency.value=flut;lg.gain.value=f0*.35;l.connect(lg).connect(o.frequency);lp.type='lowpass';lp.frequency.value=900;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.2,s+.03);g.gain.setValueAtTime(.2,s+d*.7);g.gain.linearRampToValueAtTime(0,s+d);o.connect(lp).connect(g).connect(ac.destination);for(const q of[o,l]){q.start(s);q.stop(s+d+.05)}}
-function slide(f0,f1,d,t=0,v=.14){if(!st.sound||st.mute||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type='sine';o.frequency.setValueAtTime(f0,s);o.frequency.exponentialRampToValueAtTime(f1,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d+.05)}
+function buzz(f0,f1,d,flut=26,t=0){if(!st.sound||st.mute||!ac)return;const o=ac.createOscillator(),l=ac.createOscillator(),lg=ac.createGain(),lp=ac.createBiquadFilter(),g=ac.createGain(),s=ac.currentTime+t;o.type='sawtooth';o.frequency.setValueAtTime(f0,s);o.frequency.linearRampToValueAtTime(f1,s+d);l.frequency.value=flut;lg.gain.value=f0*.35;l.connect(lg).connect(o.frequency);lp.type='lowpass';lp.frequency.value=900;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.2,s+.03);g.gain.setValueAtTime(.2,s+d*.7);g.gain.linearRampToValueAtTime(0,s+d);o.connect(lp).connect(g).connect(out());for(const q of[o,l]){q.start(s);q.stop(s+d+.05)}}
+function slide(f0,f1,d,t=0,v=.14){if(!st.sound||st.mute||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type='sine';o.frequency.setValueAtTime(f0,s);o.frequency.exponentialRampToValueAtTime(f1,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(out());o.start(s);o.stop(s+d+.05)}
 const fanfare=()=>[0,2,3,5,7,8,10].forEach((n,i)=>note(pitch(n),i*.09,.45,.15));
 /* recorded letter sounds, kept in this browser only */
-const clips=new Map();let clipNow=null,clipT=0;
+const clips=new Map();let clipNow=null,clipT=0,clipId=0;
 const vdb=(m,fn)=>new Promise((ok,no)=>{try{const q=indexedDB.open('wiggle-voice',1);q.onupgradeneeded=()=>q.result.createObjectStore('c');q.onerror=no;q.onsuccess=()=>{const db=q.result,tx=db.transaction('c',m),z=fn(tx.objectStore('c'));tx.oncomplete=()=>{db.close();ok(z?.result)};tx.onerror=no}}catch(e){no(e)}});
 vdb('readonly',c=>{c.openCursor().onsuccess=e=>{const k=e.target.result;if(k){clips.set(k.key,k.value);k.continue()}}}).catch(()=>{});
-function hush(){clearTimeout(clipT);try{clipNow?.stop()}catch(e){}clipNow=null;try{speechSynthesis.cancel()}catch(e){}}
-async function clip(k){try{const b=await ac.decodeAudioData(clips.get(k).slice(0)),q=ac.createBufferSource();q.buffer=b;q.connect(ac.destination);q.start();clipNow=q;return b.duration}catch(e){return 0}}
-async function tell(k,t){if(st.mute||!st.voice)return;if(!clips.has(k)||!ac)return t&&say(t);hush();const d=await clip(k);if(t)clipT=setTimeout(()=>say(t),d*1000+120)}
-function say(t){if(st.mute||!st.voice||!window.speechSynthesis)return;clearTimeout(clipT);try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t),vs=speechSynthesis.getVoices();u.lang='en-GB';const v=vs.find(v=>v.lang==='en-GB'&&/kate|serena|martha|stephanie/i.test(v.name))||vs.find(v=>/^en[-_]GB/.test(v.lang));if(v)u.voice=v;u.rate=.88;u.pitch=1.15;speechSynthesis.speak(u)}catch(e){}}
+function hush(){clipId++;clearTimeout(clipT);try{clipNow?.stop()}catch(e){}clipNow=null;try{speechSynthesis.cancel()}catch(e){}}
+/* plays the spoken part only: the quiet before and after is trimmed and a faint voice is lifted */
+async function clip(k){const id=++clipId;try{const b=await ac.decodeAudioData(clips.get(k).slice(0));if(id!==clipId)return-1;const a=b.getChannelData(0);let pk=.001,i0=0,i1=a.length-1;for(const x of a)if(Math.abs(x)>pk)pk=Math.abs(x);while(i0<i1&&Math.abs(a[i0])<pk*.12)i0++;while(i1>i0&&Math.abs(a[i1])<pk*.08)i1--;
+ const q=ac.createBufferSource(),g=ac.createGain(),at=Math.max(0,i0/b.sampleRate-.06),len=Math.min(b.duration-at,(i1-i0)/b.sampleRate+.2);g.gain.value=Math.min(5,.8/pk);q.buffer=b;q.connect(g).connect(out());q.start(0,at,len);clipNow=q;return len}catch(e){return 0}}
+async function tell(k,t){if(st.mute||!st.voice)return;if(!clips.has(k)||!ac)return t&&say(t);hush();const d=await clip(k);if(d>=0&&t)clipT=setTimeout(()=>say(t),d*1000+120)}
+const hush1=()=>{clipId++;clearTimeout(clipT);try{clipNow?.stop()}catch(e){}clipNow=null};
+function say(t){if(st.mute||!st.voice||!window.speechSynthesis)return;hush1();try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t),vs=speechSynthesis.getVoices();u.lang='en-GB';const v=vs.find(v=>v.lang==='en-GB'&&/kate|serena|martha|stephanie/i.test(v.name))||vs.find(v=>/^en[-_]GB/.test(v.lang));if(v)u.voice=v;u.rate=.88;u.pitch=1.15;speechSynthesis.speak(u)}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hush();try{ac?.suspend()}catch(e){}}});
 addEventListener('pointerdown',wake,true);addEventListener('pointerup',wake,true);
 
 /* ---------- garden friends: each one is won by a different achievement ---------- */
@@ -319,7 +361,7 @@ function food(c,n,x,y,s,t){c.save();c.translate(x,y);c.scale(s,s);
 function glyphOn(c,str,x,y,h,col){const w=[...str].reduce((a,q)=>a+S[q].x1-S[q].x0+24,-24),y0=Math.min(...[...str].map(q=>S[q].y0)),y1=Math.max(...[...str].map(q=>S[q].y1)),k=h/Math.max(100,y1-y0);c.save();c.translate(x-w*k/2,y-(y0+y1)*k/2);c.scale(k,k);c.strokeStyle=col;c.lineWidth=16;c.lineCap=c.lineJoin='round';let q=0;for(const ch of str){const g=S[ch];c.save();c.translate(q-g.x0,0);for(const s of g.st){line(c,s.o,0,s.o.length-1);c.stroke()}c.restore();q+=g.x1-g.x0+24}c.restore()}
 function newAsk(){const own=FR.filter(f=>st.fr[f.k]&&(f.k!==lastWho)),f=own.length?own[Math.floor(Math.random()*own.length)]:FR.find(f=>st.fr[f.k])||{k:'snail',n:'Snail'};lastWho=f.k;
  if(Math.random()<.6){const n=1+Math.floor(Math.random()*(total()<12?5:9));ask={k:f.k,n:f.n,num:n,key:String(n)}}
- else{const c=UP[Math.floor(Math.random()*26)];ask={k:f.k,n:f.n,key:st.lower?c.toLowerCase():c,w:WORDS[c]}}}
+ else{const c=UP[Math.floor(Math.random()*26)];ask={k:f.k,n:f.n,key:st.lower?c.toLowerCase():c,w:wordFor(c)}}}
 const askSay=()=>ask&&say(ask.num?`${ask.n} wants ${ask.num} ${FOOD[ask.k][ask.num===1?0:1]}! Can you draw a ${ask.num}?`:`${ask.n} has asked for a present! Draw ${ask.key.toUpperCase()}, for ${ask.w[0]}`);
 const snailSpot=()=>[Math.max(90,W*.24),H-bedH()*.55-27,.9];
 const where=k=>{const f=FR.find(q=>q.k===k);return f?spot(f):snailSpot()};
@@ -430,7 +472,7 @@ function g_miss(c){const g=game;if(g.mind)for(const key in g.mind){const[a,b]=ke
  const put=()=>{if(i1-i0>=2)line(c,o,i0,i1),c.stroke()};
  for(const i of[...g.mind[key]].sort((p,q)=>p-q)){if(i-i1>4){put();i0=i}i1=i}put()}}
 /* her own line, kept exactly where the finger went */
-function seg(c,q){c.lineCap='round';c.lineWidth=q.ok?10:9;c.strokeStyle=q.ok?`hsl(${q.h} 88% 56%)`:'#70401c';c.beginPath();c.moveTo(q.a,q.b);c.lineTo(q.x+.01,q.y);c.stroke()}
+function seg(c,q){c.lineCap='round';c.lineWidth=8;c.strokeStyle=q.ok?`hsl(${q.h} 88% 56%)`:'#70401c';c.beginPath();c.moveTo(q.a,q.b);c.lineTo(q.x+.01,q.y);c.stroke()}
 function inkView(){ix.setTransform(D*game.k,0,0,D*game.k,D*game.ox,D*game.oy)}
 function paintInk(){ink.width=cv.width;ink.height=cv.height;if(game){inkView();for(const q of game.ink)seg(ix,q)}}
 const bedH=()=>Math.min(130,Math.max(84,H*.13));
@@ -444,10 +486,10 @@ function place(){
  game.k=Math.min(aw/(w+18),ah/(h+18),ah/110);game.ox=(W-w*game.k)/2;game.oy=top+(ah-h*game.k)/2-game.y0*game.k;
 }
 
-let skip=0;
+let skip=0,touched=0;addEventListener('pointerdown',()=>{touched=performance.now()},true);
 function frame(ms){
  requestAnimationFrame(frame);
- if(!parts.length&&V.some(v=>!$(v).hidden)&&++skip%6)return;
+ if(!parts.length&&V.some(v=>!$(v).hidden)&&++skip%6||ms-touched>45000&&++skip%3)return;
  const t=ms/1000,dt=Math.min(.05,t-T);T=t;
  cx.setTransform(1,0,0,1,0,0);cx.drawImage(bg,0,0);cx.setTransform(D,0,0,D,0,0);
  if(!game&&garden)drawGarden(t);else if(!game){
@@ -521,12 +563,16 @@ function wake2(g,name){
  g.face=all.filter(p=>p[1]<top+5).sort((a,b)=>Math.abs(a[0]-mx)-Math.abs(b[0]-mx))[0];g.fx=g.px+(g.ox+g.face[0]*g.k-g.px)*.76;g.fy=g.base+(g.oy+g.face[1]*g.k-g.base)*.76;
  paintBody();paintBg();
 }
+/* poking it: a squeak while it is busy, then another gag, up to three times */
+function poke1(x,y){const g=game,u=T-g.t0;if(!g.card||u<.25)return;
+ if(u>1.6&&g.pokes<3){g.pokes++;g.gag=nextGag();g.t0=T;g.cue=0;say(GAGS[g.gag].say);clearTimeout(g.timer);g.timer=setTimeout(()=>g.card?.(),2700)}
+ else{g.jig=T;slide(700,1300,.12);slide(1300,800,.12,.12)}burst(x,y,5,170)}
 function drawAlive(t){
  const g=game,k=g.k,G=GAGS[g.gag],u=t-g.t0;while(g.cue<G.cue.length&&u>=G.cue[g.cue][0])G.cue[g.cue++][1](g);
- const a=calm?{}:G.f(u),px=g.ox+g.w*k/2,base=g.oy+(g.y1+9)*k,up=Math.min(1,u/.25),L=Math.min(46,10*k)*up,st1=a.step?Math.sin(t*32)*.7:0,R=Math.max(11,Math.min(34,7.5*k))*up,x=g.ox+g.face[0]*k,y=g.oy+g.face[1]*k-R*.7;
+ const a=calm?{}:G.f(u),px=g.ox+g.w*k/2,base=g.oy+(g.y1+9)*k,up=g.pokes?1:Math.min(1,u/.25),L=Math.min(46,10*k)*up,st1=a.step?Math.sin(t*32)*.7:0,R=Math.max(11,Math.min(34,7.5*k))*up,x=g.ox+g.face[0]*k,y=g.oy+g.face[1]*k-R*.7;
  cx.save();cx.globalAlpha=.2;el(cx,px+(a.x||0),base+8,g.w*k*.4+30,12,'#17360f');cx.globalAlpha=1;
- const sm=1-.24*up,tall=(g.y1-g.y0+18)*k*sm;
- cx.translate(px+(a.x||0)-(g.gag==='fall'?Math.sin(a.r||0)*tall*.5:0),base+(a.y||0)*Math.min(1,H/800));cx.rotate(a.r||0);cx.scale((a.sx??1)*sm,(a.sy??1)*sm);cx.translate(-px,-base-L);
+ const jz=t-g.jig,jg=!calm&&jz<.35?Math.sin(jz/.35*Math.PI)*.14:0,sm=1-.24*(g.pokes?1:up),tall=(g.y1-g.y0+18)*k*sm;
+ cx.translate(px+(a.x||0)-(g.gag==='fall'?Math.sin(a.r||0)*tall*.5:0),base+(a.y||0)*Math.min(1,H/800));cx.rotate(a.r||0);cx.scale((a.sx??1)*sm*(1+jg),(a.sy??1)*sm*(1-jg));cx.translate(-px,-base-L);
  for(const m of[-1,1]){const q=px+m*Math.max(16,g.w*k*.2);cx.save();cx.translate(q,base-10);cx.rotate(st1*m);cx.strokeStyle='#17360f';cx.lineWidth=7;cx.lineCap='round';cx.beginPath();cx.moveTo(0,-8);cx.lineTo(0,L);cx.stroke();el(cx,7,L+4,16,8,'#d81e5b');cx.restore()}
  cx.drawImage(body,0,0,W,H);
  for(const m of[-1,1]){const q=x+m*R*.95;el(cx,q,y,R+3,R+3,'#17360f');el(cx,q,y,R,R,'#fff');if(a.shut||t%3<.12){cx.strokeStyle='#17360f';cx.lineWidth=5;cx.beginPath();cx.arc(q,y+R*.3,R*.55,Math.PI,0);cx.stroke()}else el(cx,q+Math.cos(t*3)*R*.25,y+Math.sin(t*4)*R*.25,R*.5,R*.5,'#17360f')}
@@ -551,7 +597,7 @@ function speakName(s){return SQ[s]?SQ[s][0]:/^\d+$/.test(s)?'Number '+s:s.length
 function load(mind,prev){
  const str=mode.deck[mode.i];let x=0,y0=1e9,y1=-1e9;
  const g=[...str].map(ch=>{const q=S[ch],dx=x-q.x0;x+=q.x1-q.x0+28;y0=Math.min(y0,q.y0);y1=Math.max(y1,q.y1);return q.st.map(s=>({rev:s.rev,turn:s.turn,o:s.o.map(p=>[p[0]+dx,p[1]])}))});
- game={str,g,w:x-28,y0,y1,a:0,b:0,p:0,hue:Math.random()*360,last:T,done:false,flip:false,sx:0,sy:0,ticks:0,nag:0,ink:[],in:0,out:0,miss:{},mind,prev:prev||0,blind:!st.dots,finger:null,help:0,lost:0,fails:0,seen:T,helpT:T-9,dizzy:0,demo:null,alive:false};
+ game={str,g,w:x-28,y0,y1,a:0,b:0,p:0,hue:Math.random()*360,last:T,done:false,flip:false,sx:0,sy:0,ticks:0,nag:0,ink:[],in:0,out:0,dev:0,miss:{},mind,prev:prev||0,blind:!st.dots,finger:null,help:0,lost:0,fails:0,seen:T,helpT:T-9,dizzy:0,demo:null,alive:false,pokes:0,jig:-9};
  for(const p of pts.values())p.live=false;
  place();const q=g[0][0].o[0];game.sx=game.ox+q[0]*game.k;game.sy=game.oy+q[1]*game.k;
  paintBg();paintInk();if(mind&&Object.keys(mind).length)say('Go slowly on the orange bits');else tell(str.toLowerCase(),clips.has(str.toLowerCase())?'':speakName(str));
@@ -580,15 +626,15 @@ function trace(x,y,ok){
 function draw(f,px,py,first){
  const g=game;if(!g||g.done)return;
  const x=(px-g.ox)/g.k,y=(py-g.oy)/g.k,o=g.g[g.a][g.b].o,s=o[g.p];
- if(!f.live){if(Math.hypot(s[0]-x,s[1]-y)>(first?Math.max(22,46/g.k):Math.max(9,18/g.k))){if(first&&++g.fails>=4)rescue();return}f.live=true;f.x=x;f.y=y;f.far=0;f.p0=g.p;f.b0=g.a+','+g.b}
+ if(!f.live){if(Math.hypot(s[0]-x,s[1]-y)>(first?Math.max(22,46/g.k):Math.max(9,18/g.k))){if(first&&![...pts.values()].some(p=>p!==f&&p.live)&&++g.fails>=4)rescue();return}f.live=true;f.x=x;f.y=y;f.far=0;f.p0=g.p;f.b0=g.a+','+g.b}
  let off=1e9;for(let i=Math.max(0,g.p-20);i<=Math.min(o.length-1,g.p+16);i++)off=Math.min(off,Math.hypot(o[i][0]-x,o[i][1]-y));
  const ok=off<=Math.max(9,12/g.k),len=Math.hypot(x-f.x,y-f.y);
  if(len<.8&&!first)return;
  const q={a:f.x,b:f.y,x,y,ok,h:Math.round(g.hue+(g.in+g.out)*.6)%360};g.ink.push(q);inkView();seg(ix,q);
- g[ok?'in':'out']+=len;f.x=x;f.y=y;g.on=ok;g.finger=ok?null:[px,py];
+ g[ok?'in':'out']+=len;if(ok)g.dev+=off*len;f.x=x;f.y=y;g.on=ok;g.finger=ok?null:[px,py];
  if(ok)f.far=0;else{if(!f.far)note(165,0,.22,.13,'sine');f.far+=len;if(f.far>22&&T-g.nag>7){g.nag=T;say('Oops! Back to the snail')}}
  const p0=g.p,b0=g.a+','+g.b;trace(x,y,ok);
- if(g.done)return;if(g.p>p0||b0!==g.a+','+g.b)g.lost=0;else if(!ok&&(g.lost+=len)>150)rescue();
+ if(g.done)return;if(g.p>p0||b0!==g.a+','+g.b)g.lost=g.fails=0;else if(!ok&&(g.lost+=len)>150)rescue();
 }
 function strokeDone(){
  const g=game,o=g.g[g.a][g.b].o,e=o[o.length-1];burst(g.ox+e[0]*g.k,g.oy+e[1]*g.k,10,200);note(784,0,.3);note(1047,.08,.35);
@@ -598,7 +644,7 @@ function strokeDone(){
 }
 let sitting=0;
 function finish(){
- const g=game;g.done=true;sitting++;const acc=g.in/((g.in+g.out)||1),lv=st.easy?[.62,.87]:[.75,.95],stars=g.in+g.out>0?1+(acc>=lv[0])+(acc>=lv[1]):3,win=stars>1,before=total();
+ const g=game;g.done=true;sitting++;const acc=g.in/((g.in+g.out)||1),lv=st.easy?[.62,.87]:[.75,.95],mid=g.dev/(g.in||1)<=(st.easy?Math.max(4,13/g.k):Math.max(3,9/g.k)),stars=g.in+g.out>0?1+(acc>=lv[0])+(acc>=lv[1]&&mid):3,win=stars>1,before=total();
  g.stars=stars;st.best[g.str]=Math.max(st.best[g.str]||0,stars);if(win)st.got[g.str]=(st.got[g.str]||0)+1;
  st.run=stars===3?st.run+1:0;
  const feat={stars,run:st.run,fixed:g.prev&&stars>g.prev,blind:g.blind},pals=win?FR.filter(f=>!st.fr[f.k]&&f.ok(feat)):[],nf=pals.find(f=>['butterfly','mole','hedgehog'].includes(f.k))||pals[0];
@@ -606,34 +652,46 @@ function finish(){
  const sh=!win?-1:SHELLS.findIndex(s=>s.at>before&&s.at<=before+1);if(sh>0)st.shell=sh;save();
  SHAPE=['star','bubble','heart','petal'][Math.floor(Math.random()*4)];if(stars===3)burst(W/2,H*.35,22,330);
  const gag=win?nextGag():'fall';wake2(g,gag);say(GAGS[gag].say);
- const pr=stars===3&&!clips.has('yay')?PRAISE[Math.floor(Math.random()*PRAISE.length)]:'',up=g.str.toUpperCase(),w=/^[a-z]$/i.test(g.str)&&WORDS[up],num=/^\d+$/.test(g.str),ask1=mode.kind==='ask';
+ const pr=stars===3&&!clips.has('yay')?PRAISE[Math.floor(Math.random()*PRAISE.length)]:'',up=g.str.toUpperCase(),ask1=mode.kind==='ask',w=/^[a-z]$/i.test(g.str)&&(ask1&&ask?.w&&ask.key===g.str?ask.w:wordFor(up)),num=/^\d+$/.test(g.str);
  let line='',html='';const pic=(e,n)=>`<button class="word" data-w="${n}" aria-label="${n}">${e}</button>`;
- if(w){line=up==='X'?'X is at the end of fox':`${up} is for ${w[0]}`;html=pic(w[1],w[0])}
+ if(w){line=up==='X'?`X is at the end of ${w[0]}`:`${up} is for ${w[0]}`;html=pic(w[1],w[0])}
  else if(SQ[g.str]){line=SQ[g.str][1]+'!';html=pic(SQ[g.str][2],SQ[g.str][1])}
  else if(num){const n=+g.str;bugI=(bugI+1+Math.floor(Math.random()*(BUG.length-1)))%BUG.length;const b=BUG[bugI];line=n===0?`Zero ${b[1]}. They’ve all gone!`:`${n} ${b[n===1?0:1]}`;html=bugs(n)}
  else{line=`You wrote ${g.str}!`;html=`<div class="nm">${glyphs(g.str)}</div>`}
- const last=mode.i>=mode.deck.length-1,many=mode.deck.length>1;
+ const tip=stars===2&&acc>.94?'Nearly! Now try to stay in the middle.':TIPS[stars],last=mode.i>=mode.deck.length-1,many=mode.deck.length>1;
  g.card=()=>{if(game!==g||!g.card)return;g.card=null;clearTimeout(g.timer);
   $('winT').textContent=win?line:'';$('pic').innerHTML=win?html:'';$('pic').hidden=$('winT').hidden=!win;
-  $('stars').innerHTML=[1,2,3].map(i=>starSvg(i<=stars)).join('');$('stars').setAttribute('aria-label',stars+' of 3 stars');$('tip').textContent=TIPS[stars];mine();
+  $('stars').innerHTML=[1,2,3].map(i=>starSvg(i<=stars)).join('');$('stars').setAttribute('aria-label',stars+' of 3 stars');$('tip').textContent=tip;mine();
   $('newf').hidden=!nf;$('won').hidden=!!nf&&sh<1;if(nf){const c=$('newf').firstChild,x=c.getContext('2d');x.clearRect(0,0,320,300);pal(x,nf.k,160,150,2.1,1);$('newf').lastChild.textContent=`${nf.n} has moved into your garden!`}
   const nx=SHELLS.find(s=>s.at>before+(win?1:0)),left=nx?nx.at-before-(win?1:0):0;
   $('won').textContent=!win?'Two stars wins a sticker':sh>0?`New ${SHELLS[sh].n.toLowerCase()} shell for your snail!`:last&&many?'You finished them all!':nx?`${left} more for a new snail shell`:'Another flower for the garden';
-  $('wAgain').innerHTML=icon('again')+'Again';$('wMoon').innerHTML=icon('moon')+'Night night';$('wMoon').hidden=sitting<8;
+  $('wAgain').innerHTML=icon('again')+'Again';$('wMoon').innerHTML=icon('moon')+'Night night';$('wMoon').hidden=sitting<8;$('wFrame').innerHTML=icon('frame')+'Frame it';$('wFrame').hidden=!win;
   $('wNext').innerHTML=ask1?icon('gift')+`Give to ${ask?.n||'Snail'}`:last&&!many?icon('home')+'Home':icon('next')+(last?'Play again':'Next');
   $('wAgain').classList.toggle('go',!win);$('wNext').classList.toggle('go',win);
-  show('win');winAt=T_now();const txt=`${pr} ${stars<3?TIPS[stars]:''} ${win?line:''}${sh>0?'. And a new shell for your snail!':''}${nf?`. And ${nf.n.toLowerCase()} has moved into your garden!`:''}`;
+  show('win');winAt=T_now();const txt=`${pr} ${stars<3?tip:''} ${win?line:''}${sh>0?'. And a new shell for your snail!':''}${nf?`. And ${nf.n.toLowerCase()} has moved into your garden!`:''}`;
   tell(stars===3&&clips.has('yay')?'yay':w?g.str.toLowerCase():'',txt)};
  g.timer=setTimeout(()=>g.card?.(),2700);
 }
 const starSvg=on=>`<svg class="${on?'on':''}" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4l5 11 12 1.300-9 8 2.600 12L20 30.200 9.400 36.300 12 24.300 3 16.300 15 15z"/></svg>`;
 /* a small copy of exactly what she drew */
-function mine(){const g=game,c=$('mine'),x=c.getContext('2d');let x0=-12,x1=g.w+12,y0=g.y0-12,y1=g.y1+14;
- for(const q of g.ink){x0=Math.min(x0,q.x-7);x1=Math.max(x1,q.x+7);y0=Math.min(y0,q.y-7);y1=Math.max(y1,q.y+7)}
- const k=Math.min(230/(x1-x0),190/(y1-y0));c.width=(x1-x0)*k*2;c.height=(y1-y0)*k*2;c.style.width=c.width/2+'px';
+function picture(c,str,ink,mw,mh){const x=c.getContext('2d');let w=0,y0=1e9,y1=-1e9;const ls=[...str].map(ch=>{const q=S[ch],dx=w-q.x0;w+=q.x1-q.x0+28;y0=Math.min(y0,q.y0);y1=Math.max(y1,q.y1);return[q,dx]});
+ let x0=-12,x1=w-16;y0-=12;y1+=14;
+ for(const q of ink){x0=Math.min(x0,q.x-7);x1=Math.max(x1,q.x+7);y0=Math.min(y0,q.y-7);y1=Math.max(y1,q.y+7)}
+ const k=Math.min(mw/(x1-x0),mh/(y1-y0));c.width=(x1-x0)*k*2;c.height=(y1-y0)*k*2;c.style.width=c.width/2+'px';
  x.fillStyle='#9bda50';x.fillRect(0,0,c.width,c.height);x.setTransform(k*2,0,0,k*2,-x0*k*2,-y0*k*2);x.lineCap=x.lineJoin='round';
- for(const[col,w]of[['#4f8d1c',20],['#fff7e2',18]]){x.strokeStyle=col;x.lineWidth=w;for(const a of g.g)for(const s of a){line(x,s.o,0,s.o.length-1);x.stroke()}}
- for(const q of g.ink)seg(x,q)}
+ for(const[col,wd]of[['#4f8d1c',20],['#fff7e2',18]]){x.strokeStyle=col;x.lineWidth=wd;for(const[q,dx]of ls){x.save();x.translate(dx,0);for(const s of q.st){line(x,s.o,0,s.o.length-1);x.stroke()}x.restore()}}
+ for(const q of ink)seg(x,q)}
+const mine=()=>picture($('mine'),game.str,game.ink,230,190);
+/* framed drawings are kept as short lists of whole numbers */
+function pack(ink){const e=Math.ceil(ink.length/900),o=[];for(let i=0;i<ink.length;i+=e){const a=ink[i],z=ink[Math.min(ink.length-1,i+e-1)];o.push(...[a.a,a.b,z.x,z.y].map(v=>Math.round(v*4)),a.ok?a.h:-1)}return o}
+const unpack=p=>{const o=[];for(let i=0;i+4<p.length;i+=5)o.push({a:p[i]/4,b:p[i+1]/4,x:p[i+2]/4,y:p[i+3]/4,ok:p[i+4]>=0,h:p[i+4]});return o};
+let frameFrom='win';
+function showFrame(d,from){frameFrom=from;show('frame');winAt=T_now();picture($('fPic'),d.s,unpack(d.p),Math.min(620,W-130),Math.min(520,H-(H<500?165:270)));$('fBy').textContent=st.name?`By ${st.name}`:'Ta-dah!';
+ [0,4,7].forEach((n,i)=>note(262*2**(n/12),i*.13,.16,.16,'square'));for(const n of[0,4,7,12])note(262*2**(n/12),.42,.9,.08,'square');say('Ta-dah! Come and look at this!')}
+function drawGal(){$('galBox').hidden=!st.gal.length;$('gal').innerHTML=st.gal.map((_,i)=>`<button data-g="${i}" aria-label="Framed drawing ${i+1}"><canvas></canvas></button>`).join('');[...$('gal').querySelectorAll('canvas')].forEach((c,i)=>picture(c,st.gal[i].s,unpack(st.gal[i].p),110,84))}
+$('gal').onclick=e=>{const b=e.target.closest('[data-g]');if(b)showFrame(st.gal[+b.dataset.g],'book')};
+$('fX').onclick=()=>{hush();show(frameFrom)};
+$('wFrame').onclick=()=>{const g=game;if(!g)return;if(!g.framed){g.framed={s:g.str,p:pack(g.ink)};st.gal=[g.framed,...st.gal].slice(0,12);save()}showFrame(g.framed,'win')};
 function bugs(n){
  if(!n)return'';const col=Math.min(n,n<=10?5:10),sz=n<=10?Math.min(70,(Math.min(W-28,560)-52-24)/5):Math.min(42,(Math.min(W-28,560)-52-54)/10);
  const b=i=>`<button data-n="${i}" aria-label="${BUG[bugI][0]} ${i}" style="animation-delay:${Math.min(i*.12,1.8)}s"><svg viewBox="0 0 40 40">${BUG[bugI][2]}</svg></button>`;
@@ -650,7 +708,7 @@ function openGarden(quiet){goHome();garden=true;$('home').hidden=true;$('bar').h
 function goHome(){garden=false;feed=null;$('bar').classList.remove('g');if(game)clearTimeout(game.timer);game=null;mode=null;pts.clear();show(null);$('bar').hidden=true;$('home').hidden=false;hush();drawHome();paintBg()}
 
 /* every touch is tracked, so a resting palm doesn't block the drawing finger */
-cv.addEventListener('pointerdown',e=>{e.preventDefault();if(!game){if(garden)tapGarden(e.clientX,e.clientY);return}if(game.alive){if(T-game.t0>.7){slide(500,1100,.15);game.card?.()}return}try{cv.setPointerCapture(e.pointerId)}catch(_){}const f={px:e.clientX,py:e.clientY,live:false};pts.set(e.pointerId,f);draw(f,f.px,f.py,true)});
+cv.addEventListener('pointerdown',e=>{e.preventDefault();if(!game){if(garden)tapGarden(e.clientX,e.clientY);return}if(game.alive){poke1(e.clientX,e.clientY);return}try{cv.setPointerCapture(e.pointerId)}catch(_){}const f={px:e.clientX,py:e.clientY,live:false};pts.set(e.pointerId,f);draw(f,f.px,f.py,true)});
 cv.addEventListener('pointermove',e=>{const f=pts.get(e.pointerId);if(!f||!game)return;const ev=e.getCoalescedEvents?.()||[];
  for(const q of ev.length?ev:[e]){const x=f.px,y=f.py,dx=q.clientX-x,dy=q.clientY-y,n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/(game.k*4)));
   for(let i=1;i<=n;i++)draw(f,x+dx*i/n,y+dy*i/n);
@@ -661,8 +719,8 @@ for(const n of['gesturestart','dblclick','contextmenu'])document.addEventListene
 document.addEventListener('touchmove',e=>{if(e.target===cv)e.preventDefault()},{passive:false});
 
 /* ---------- menus ---------- */
-const V=['win','pick','book','name','set','voice'];
-function show(id){for(const v of V)$(v).hidden=v!==id;if(id)$(id).querySelector('.card').scrollTop=0}
+const V=['frame','win','pick','book','name','set','voice'];
+function show(id){for(const v of V)$(v).hidden=v!==id;const c=id&&$(id).querySelector('.card');if(c)c.scrollTop=0}
 function drawHome(){
  const l=st.lower,al=letters(),at=(k,a)=>{const i=Math.min(st.at[k]|0,a.length-3);return a.slice(i,i+3).join('')},t=(id,pic,n)=>`<button class="tile" id="t-${id}" aria-label="${n}">${pic}<span>${n}</span></button>`;
  $('tiles').innerHTML=t('n9',glyphs(at('n9',[...'123456789']),'#d81e5b'),'1 to 9')+t('az',glyphs(at('az',al),'#5a35b8'),l?'a to z':'A to Z')+t('sq',glyphs('③④','#008a8a'),'Squiggles')+t('garden','<canvas width="240" height="150"></canvas>','My garden')
@@ -679,7 +737,7 @@ function drawPick(k){for(const b of $('pickSeg').children)b.setAttribute('aria-p
 $('pickSeg').onclick=e=>e.target.dataset.k&&drawPick(e.target.dataset.k);
 $('pickGrid').onclick=e=>{const b=e.target.closest('[data-s]');if(b)begin('one',b.dataset.s)};
 function drawBook(){
- const n=total();$('bookN').textContent=n?`${n} drawing${n>1?'s':''} finished`:'Finish a drawing to win your first sticker';
+ drawGal(); const n=total();$('bookN').textContent=n?`${n} drawing${n>1?'s':''} finished`:'Finish a drawing to win your first sticker';
  $('shells').innerHTML=SHELLS.map((s,i)=>`<button data-i="${i}" class="${n<s.at?'no':''}" aria-pressed="${st.shell===i}" ${n<s.at?'disabled':''}><canvas width="200" height="148"></canvas>${n<s.at?`${s.at-n} to go`:s.n}</button>`).join('');
  [...$('shells').querySelectorAll('canvas')].forEach((c,i)=>snail(c.getContext('2d'),100,90,1.25,false,i,0));
  $('friends').innerHTML=FR.map(f=>`<div class="${st.fr[f.k]?'':'no'}"><canvas width="200" height="148"></canvas>${st.fr[f.k]?f.n:f.how}</div>`).join('');[...$('friends').querySelectorAll('canvas')].forEach((c,i)=>pal(c.getContext('2d'),FR[i].k,100,78,1.12,1));
@@ -698,14 +756,14 @@ function hold(b,ms,fn,tip){let t=0;const stop=()=>{if(!t)return;clearTimeout(t);
  b.style.setProperty('--ms',ms+'ms');b.addEventListener('pointerdown',()=>{if(t)return;b.classList.add('held');t=setTimeout(()=>{t=0;b.classList.remove('held');fn()},ms)});
  for(const n of['pointerup','pointerleave','pointercancel'])b.addEventListener(n,stop);b.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();fn()}})}
 hold($('lockBtn'),1800,()=>{drawSet();show('set')},true);
-hold($('wipe'),3000,()=>{Object.assign(st,{got:{},best:{},fr:{},at:{},gift:{},run:0,shell:0});ask=null;save();paintBg();drawHome();drawSet();$('wipe').textContent='Rewards cleared'});
+hold($('wipe'),3000,()=>{Object.assign(st,{got:{},best:{},fr:{},at:{},gift:{},gal:[],run:0,shell:0});ask=null;save();paintBg();drawHome();drawSet();$('wipe').textContent='Rewards cleared'});
 $('nameBtn').onclick=typeName;
 function muteUi(){document.querySelectorAll('.mute').forEach(b=>{b.innerHTML=icon(st.mute?'off':'on');b.setAttribute('aria-pressed',st.mute)})}
 document.querySelectorAll('.mute').forEach(b=>b.onclick=()=>{st.mute=!st.mute;save();if(st.mute)hush();muteUi();note(784)});
 $('bookBtn').innerHTML=icon('star');$('sayBtn').innerHTML=icon('talk');$('lockBtn').innerHTML=icon('lock');muteUi();
 /* recording */
 let vMode='rec',recNow=null;
-const vTip=t=>$('vTip').textContent=t,vWord=k=>k==='yay'?'“Well done!” for three stars':k==='x'?'x, the “ks” at the end of fox':k==='q'?'q, the “kw” in queen':`${k}, the first sound in ${WORDS[k.toUpperCase()][0]}`;
+const vTip=t=>$('vTip').textContent=t,vWord=k=>k==='yay'?'“Well done!” for three stars':k==='x'?'x, the “ks” at the end of fox':k==='q'?'q, the “kw” in queen':`${k}, the first sound in ${WORDS[k.toUpperCase()][0][0]}`;
 function drawVoice(){for(const b of $('vMode').children)b.setAttribute('aria-pressed',b.dataset.m===vMode);$('vGrid').innerHTML=[...'satpinmdgockeurhbfljvwxyzq'].map(k=>`<button data-c="${k}" class="${clips.has(k)?'has':''}">${k}</button>`).join('')+`<button data-c="yay" class="wide ${clips.has('yay')?'has':''}">Well done!</button>`}
 $('voiceBtn').onclick=()=>{drawVoice();vTip('Tap a letter, then say its sound straight away. It records for two seconds.');show('voice')};
 $('vMode').onclick=e=>{if(e.target.dataset.m){vMode=e.target.dataset.m;drawVoice()}};
@@ -724,10 +782,12 @@ $('nameGo').onclick=()=>{const v=$('nameIn').value.normalize('NFD').replace(/[^A
 $('nameIn').onkeydown=e=>{if(e.key==='Enter')$('nameGo').click()};
 const dotBtn=()=>$('dotBtn').setAttribute('aria-pressed',st.dots);
 $('dotBtn').onclick=()=>{st.dots=!st.dots;if(game&&st.dots)game.blind=false;save();dotBtn()};
-$('homeBtn').onclick=goHome;$('sayBtn').onclick=()=>garden?askSay():game&&tell(game.str.toLowerCase(),speakName(game.str));$('nightBtn').onclick=()=>setNight(!night);$('wMoon').onclick=()=>{openGarden(true);ask=null;setNight(true)};
+$('homeBtn').onclick=goHome;$('sayBtn').onclick=()=>garden?(night?say('Shhh! They’re sleeping'):askSay()):game&&tell(game.str.toLowerCase(),speakName(game.str));$('nightBtn').onclick=()=>setNight(!night);$('wMoon').onclick=()=>{openGarden(true);ask=null;setNight(true)};
 $('againBtn').onclick=()=>game&&!game.done&&load();$('wAgain').onclick=()=>{const m=game?.miss,p=game?.stars;show(null);load(m,p)};
 $('skipBtn').onclick=()=>game&&!game.done&&next();$('wNext').onclick=next;
 
+try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
+if('serviceWorker'in navigator&&/github\.io$|^localhost$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 new ResizeObserver(resize).observe(document.body);
 window.claude?.hot?.snapshot?.(()=>({mode}));
 function start(d){dotBtn();drawHome();resize();if(d?.mode?.deck){mode=d.mode;$('home').hidden=true;$('bar').hidden=false;$('skipBtn').hidden=mode.deck.length<2;load()}requestAnimationFrame(frame)}
