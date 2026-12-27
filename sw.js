@@ -1,6 +1,6 @@
 // Only replace the offline installation after receiving the direct game.
 const scope=self.registration.scope, name='wiggle-write-main-1';
-const assets=['icon.png','grandstander.woff2','voice-lady-1.bin'].map(path=>new URL(path,scope).href);
+const assets=['icon.png','grandstander.woff2','voice-uk-1.bin'].map(path=>new URL(path,scope).href);
 async function game(response){
  return response.ok && (await response.clone().text()).includes("const KEY='snail-trail-v1'");
 }
@@ -15,6 +15,9 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
  await self.clients.claim();
  await Promise.all(['wiggle-write-1','wiggle-write-compare-1'].map(k=>caches.delete(k)));
+ // Clear out narrators that are no longer used.
+ const cache=await caches.open(name);
+ for(const old of ['voice-lady-1.bin','voice-man-1.bin'])await cache.delete(new URL(old,scope).href);
 })()));
 self.addEventListener('fetch',event=>{
  const req=event.request;

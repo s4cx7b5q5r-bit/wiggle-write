@@ -338,7 +338,7 @@ function glyphs(str,col='#d81e5b'){
 
 /* ---------- saved settings ---------- */
 const KEY='snail-trail-v1';
-let st={dots:true,sound:true,voice:true,easy:true,lower:false,name:'',shell:0,got:{},best:{},fr:{},run:0,at:{},gift:{},gal:[],mute:false,who:'lady'};
+let st={dots:true,sound:true,voice:true,easy:true,lower:false,name:'',shell:0,got:{},best:{},fr:{},run:0,at:{},gift:{},gal:[],mute:false};
 
 const validItem=k=>typeof k==='string'&&(/^[A-Za-z]{1,8}$|^[0-9]{1,2}$/.test(k)||Object.hasOwn(SQ,k));
 const positive=v=>Number.isSafeInteger(v)&&v>0;
@@ -346,7 +346,6 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){consol
 try{
  const raw=JSON.parse(localStorage.getItem(KEY)||'{}')||{};
  for(const k of ['dots','sound','voice','easy','lower','mute'])if(typeof raw[k]==='boolean')st[k]=raw[k];
- if(raw.who==='man')st.who='man';
  if(typeof raw.name==='string'&&/^[a-zA-Z]{1,8}$/.test(raw.name))st.name=raw.name;
  if(positive(raw.run))st.run=raw.run;
  if(Number.isInteger(raw.shell)&&SHELLS[raw.shell])st.shell=raw.shell;
@@ -397,7 +396,7 @@ const quiet=()=>{clipId++;clearTimeout(clipT);try{clipNow?.stop()}catch(e){}clip
    keyed by its plain words. A "|" in a line joins separate recordings. */
 const voiceKey=t=>t.toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/ +/g,' ').trim();
 let voice=null,voiceReady=null;const spoken=new Map();
-function loadVoice(){const n=st.who==='man'?'voice-man-1.bin':'voice-lady-1.bin';voice=null;spoken.clear();
+function loadVoice(){const n='voice-uk-1.bin';voice=null;spoken.clear();
  const mine=voiceReady=(async()=>{for(const wait of[0,1500,6000])try{if(wait)await new Promise(ok=>setTimeout(ok,wait));if(wait&&voiceReady!==mine)return;const q=await fetch(n);if(!q.ok)throw 0;const b=await q.arrayBuffer(),k=new DataView(b).getUint32(0,true),v={b,at:4+k,list:JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,k)))};if(voiceReady===mine)voice=v;return}catch(e){}})();return mine}
 loadVoice();
 async function voiceLine(k){const v=voice;let a=spoken.get(k);if(!a){const[at,len]=v.list[k];a=await ac.decodeAudioData(v.b.slice(v.at+at,v.at+at+len));if(v!==voice)return a;if(spoken.size>40)spoken.delete(spoken.keys().next().value);spoken.set(k,a)}return a}
@@ -870,9 +869,9 @@ function drawBook(){
 }
 $('shells').onclick=e=>{const b=e.target.closest('[data-i]');if(b&&!b.disabled){st.shell=+b.dataset.i;save();note(784);const y=$('book').querySelector('.card').scrollTop;drawBook();$('book').querySelector('.card').scrollTop=y}};
 $('bookBtn').onclick=()=>{drawBook();show('book')};
-const OPT=[['dots','Moving dots','Dots that flow the way to draw','On','Off'],['easy','Tracing help','Careful needs a neater line for each star','Easy','Careful'],['voice','Talking','Says each letter and number','On','Off'],['who','Narrator','Who does the talking','Lady','Man','lady','man'],['sound','Sound effects','Notes and fanfares','On','Off']];
-function drawSet(){$('opts').innerHTML=OPT.map(([k,n,d,a,b,x=1,y=''])=>`<div class="opt"><span>${n}<small>${d}</small></span><div class="seg"><button data-o="${k}" data-v="${x}" aria-pressed="${x===1?!!st[k]:st[k]!==y}">${a}</button><button data-o="${k}" data-v="${y}" aria-pressed="${x===1?!st[k]:st[k]===y}">${b}</button></div></div>`).join('');$('wipe').textContent='Hold to clear rewards'}
-$('opts').onclick=e=>{const b=e.target.closest('[data-o]');if(b){if(b.dataset.o==='who'){st.who=b.dataset.v;loadVoice();say('Hooray!|Ta-dah! Come and look at this!')}else st[b.dataset.o]=!!b.dataset.v;save();drawSet();dotBtn()}};
+const OPT=[['dots','Moving dots','Dots that flow the way to draw','On','Off'],['easy','Tracing help','Careful needs a neater line for each star','Easy','Careful'],['voice','Talking','Says each letter and number','On','Off'],['sound','Sound effects','Notes and fanfares','On','Off']];
+function drawSet(){$('opts').innerHTML=OPT.map(([k,n,d,a,b])=>`<div class="opt"><span>${n}<small>${d}</small></span><div class="seg"><button data-o="${k}" data-v="1" aria-pressed="${!!st[k]}">${a}</button><button data-o="${k}" data-v="" aria-pressed="${!st[k]}">${b}</button></div></div>`).join('');$('wipe').textContent='Hold to clear rewards'}
+$('opts').onclick=e=>{const b=e.target.closest('[data-o]');if(b){st[b.dataset.o]=!!b.dataset.v;save();drawSet();dotBtn()}};
 /* grown-up buttons only work when held down, so a tapping toddler can't set them off */
 let hintT=0;
 function hold(b,ms,fn,tip){let t=0;const stop=()=>{if(!t)return;clearTimeout(t);t=0;b.classList.remove('held');if(tip){$('hint').hidden=false;clearTimeout(hintT);hintT=setTimeout(()=>$('hint').hidden=true,1600)}};
