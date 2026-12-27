@@ -338,7 +338,7 @@ function glyphs(str,col='#d81e5b'){
 
 /* ---------- saved settings ---------- */
 const KEY='snail-trail-v1';
-let st={dots:true,sound:true,voice:true,easy:true,lower:false,name:'',shell:0,got:{},best:{},fr:{},run:0,at:{},gift:{},gal:[],mute:false};
+let st={dots:true,sound:true,voice:true,easy:true,lower:false,name:'',shell:0,got:{},best:{},fr:{},run:0,at:{},gift:{},gal:[],mute:false,who:'lady'};
 
 const validItem=k=>typeof k==='string'&&(/^[A-Za-z]{1,8}$|^[0-9]{1,2}$/.test(k)||Object.hasOwn(SQ,k));
 const positive=v=>Number.isSafeInteger(v)&&v>0;
@@ -346,6 +346,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){consol
 try{
  const raw=JSON.parse(localStorage.getItem(KEY)||'{}')||{};
  for(const k of ['dots','sound','voice','easy','lower','mute'])if(typeof raw[k]==='boolean')st[k]=raw[k];
+ if(raw.who==='man')st.who='man';
  if(typeof raw.name==='string'&&/^[a-zA-Z]{1,8}$/.test(raw.name))st.name=raw.name;
  if(positive(raw.run))st.run=raw.run;
  if(Number.isInteger(raw.shell)&&SHELLS[raw.shell])st.shell=raw.shell;
@@ -391,8 +392,26 @@ function hush(){clipId++;clearTimeout(clipT);try{clipNow?.stop()}catch(e){}clipN
 async function clip(k){const id=++clipId;try{const b=await ac.decodeAudioData(clips.get(k).slice(0));if(id!==clipId)return-1;const a=b.getChannelData(0);let pk=.001,i0=0,i1=a.length-1;for(const x of a)if(Math.abs(x)>pk)pk=Math.abs(x);while(i0<i1&&Math.abs(a[i0])<pk*.12)i0++;while(i1>i0&&Math.abs(a[i1])<pk*.08)i1--;
  const q=ac.createBufferSource(),g=ac.createGain(),at=Math.max(0,i0/b.sampleRate-.06),len=Math.min(b.duration-at,(i1-i0)/b.sampleRate+.2);g.gain.value=Math.min(5,.8/pk);q.buffer=b;q.connect(g).connect(out());q.start(0,at,len);clipNow=q;return len}catch(e){return 0}}
 async function tell(k,t){if(document.hidden||st.mute||!st.voice)return;if(!clips.has(k)||!ac)return t&&say(t);hush();const d=await clip(k);if(d>=0&&t)clipT=setTimeout(()=>say(t),d*1000+120)}
-const hush1=()=>{clipId++;clearTimeout(clipT);try{clipNow?.stop()}catch(e){}clipNow=null};
-function say(t){if(document.hidden||st.mute||!st.voice||!window.speechSynthesis)return;hush1();try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t),vs=speechSynthesis.getVoices();u.lang='en-GB';const v=vs.find(v=>v.lang==='en-GB'&&/kate|serena|martha|stephanie/i.test(v.name))||vs.find(v=>/^en[-_]GB/.test(v.lang));if(v)u.voice=v;u.rate=.88;u.pitch=1.15;speechSynthesis.speak(u)}catch(e){}}
+const quiet=()=>{clipId++;clearTimeout(clipT);try{clipNow?.stop()}catch(e){}clipNow=null};
+/* The narrator: every line is a recording in a voice file. The file starts with a list of where each line is,
+   keyed by its plain words. A "|" in a line joins separate recordings. */
+const voiceKey=t=>t.toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/ +/g,' ').trim();
+let voice=null,voiceReady=null;const spoken=new Map();
+function loadVoice(){const n=st.who==='man'?'voice-man-1.bin':'voice-lady-1.bin';voice=null;spoken.clear();
+ const mine=voiceReady=(async()=>{for(const wait of[0,1500,6000])try{if(wait)await new Promise(ok=>setTimeout(ok,wait));if(wait&&voiceReady!==mine)return;const q=await fetch(n);if(!q.ok)throw 0;const b=await q.arrayBuffer(),k=new DataView(b).getUint32(0,true),v={b,at:4+k,list:JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,k)))};if(voiceReady===mine)voice=v;return}catch(e){}})();return mine}
+loadVoice();
+async function voiceLine(k){const v=voice;let a=spoken.get(k);if(!a){const[at,len]=v.list[k];a=await ac.decodeAudioData(v.b.slice(v.at+at,v.at+at+len));if(v!==voice)return a;if(spoken.size>40)spoken.delete(spoken.keys().next().value);spoken.set(k,a)}return a}
+const waitFor=(p,ms)=>Promise.race([p,new Promise(ok=>setTimeout(ok,ms))]);
+async function say(t){if(document.hidden||st.mute||!st.voice)return;quiet();const id=clipId;
+ if(!voice)await waitFor(voiceReady,5000);if(id!==clipId)return;
+ if(!voice)return deviceSay(t);
+ wake();if(!ac)return;
+ const bufs=[];for(const p of t.split('|')){const k=voiceKey(p);if(!k)continue;if(!voice.list[k]){console.warn('No recording for',k);continue}try{bufs.push(await voiceLine(k))}catch(e){}if(id!==clipId)return}
+ if(document.hidden||st.mute||!st.voice)return;
+ const g=ac.createGain();g.gain.value=.95;g.connect(ac.destination);let at=ac.currentTime+.02;const all=bufs.map(b=>{const q=ac.createBufferSource();q.buffer=b;q.connect(g);q.start(at);at+=b.duration+.09;return q});
+ clipNow={stop(){for(const q of all)try{q.stop()}catch(e){}}}}
+/* only if the recordings can't be loaded at all */
+function deviceSay(t){if(!window.speechSynthesis)return;try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/\|/g,' '));u.lang='en-GB';const v=speechSynthesis.getVoices().find(v=>/^en[-_]GB/.test(v.lang));if(v)u.voice=v;u.rate=.92;speechSynthesis.speak(u)}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hush();try{ac?.suspend()}catch(e){}}});
 addEventListener('pointerdown',wake,true);addEventListener('pointerup',wake,true);
 
@@ -444,7 +463,7 @@ function glyphOn(c,str,x,y,h,col){const w=[...str].reduce((a,q)=>a+S[q].x1-S[q].
 function newAsk(){const own=FR.filter(f=>st.fr[f.k]&&(f.k!==lastWho)),f=own.length?own[Math.floor(Math.random()*own.length)]:FR.find(f=>st.fr[f.k])||{k:'snail',n:'Snail'};lastWho=f.k;
  if(Math.random()<.6){const n=1+Math.floor(Math.random()*(total()<12?5:9));ask={k:f.k,n:f.n,num:n,key:String(n)}}
  else{const c=UP[Math.floor(Math.random()*26)];ask={k:f.k,n:f.n,key:st.lower?c.toLowerCase():c,w:wordFor(c)}}}
-const askSay=()=>ask&&say(ask.num?`${ask.n} wants ${ask.num} ${FOOD[ask.k][ask.num===1?0:1]}! Can you draw a ${ask.num}?`:`${ask.n} has asked for a present! Draw ${ask.key.toUpperCase()}, for ${ask.w[0]}`);
+const askSay=()=>ask&&say(ask.num?`${ask.n} wants ${ask.num} ${FOOD[ask.k][ask.num===1?0:1]}!|Can you draw ${ask.num===8?'an':'a'} ${ask.num}?`:`${ask.n} has asked for a present!|Draw ${ask.key.toUpperCase()}, for ${ask.w[0]}`);
 const snailSpot=()=>[Math.max(90,W*.24),H-bedH()*.55-27,.9];
 const where=k=>{const f=FR.find(q=>q.k===k);return f?spot(f):snailSpot()};
 function bubble(){const[x,y,s]=where(ask.k),m=x>W/2?-1:1,z=Math.max(.8,s);return[Math.max(72*z,Math.min(W-72*z,x+m*118*z)),Math.max(150,Math.min(H-bedH()-10,y-54*z)),z,m]}
@@ -466,7 +485,7 @@ function drawGarden(t){
 /* the present or the food arrives, one piece at a time, counted aloud */
 function runFeed(t){const f=feed,[x,y,s]=where(f.k),n=f.num||1,gap=f.num?.75:1.1;
  for(let i=f.i;i<n;i++){const u=(t-f.t-i*gap)/.65;if(u<0)break;if(u>=1){f.i=i+1;poke[f.k]=t;SHAPE='heart';burst(x,y-20*s,6,170);
-   if(f.num){say(String(i+1));buzz(170,120,.16,24);note(pitch(i),0,.3)}else{st.gift[f.k]=f.w[1];save();slide(200,800,.35);say(`${f.w[0]}! Thank you!`)}f.end=t;continue}
+   if(f.num){say(String(i+1));buzz(170,120,.16,24);note(pitch(i),0,.3)}else{st.gift[f.k]=f.w[1];save();slide(200,800,.35);say(`${f.w[0]}|Thank you!`)}f.end=t;continue}
   const px=W*.5+(x-W*.5)*u,py=H+(y-H)*u-Math.sin(u*Math.PI)*140;if(f.num)food(cx,FOOD[f.k][0],px,py,1.5,t);else{cx.font='64px serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle='#000';cx.fillText(f.w[1],px,py)}}
  if(f.i>=n&&!f.burp&&t-f.end>1){f.burp=1;poke[f.k]=t;if(f.num){buzz(130,60,.8,18);puff('#c8ff7a',x+20,y-20,14);say(['Burp! Yum yum!','That was delicious!','My tummy is full!'][n%3])}else fanfare()}
  if(f.burp&&t-f.end>3.2){feed=null;newAsk();askSay()}
@@ -690,7 +709,7 @@ const letters=()=>st.lower?UP.map(c=>c.toLowerCase()):[...UP];
 const decks={sq:()=>Object.keys(SQ),n9:()=>[...'123456789'],n99:()=>shuffle([...Array(100).keys()].map(String)),az:letters,mix:()=>shuffle(letters())};
 function begin(kind,one){garden=false;feed=null;$('bar').classList.remove('g');const d=one?[one]:decks[kind](),a=st.at[kind]|0;mode={kind,deck:d,i:!one&&KEEP.includes(kind)&&a<d.length?a:0};show(null);$('home').hidden=true;$('bar').hidden=false;$('skipBtn').hidden=d.length<2;load()}
 const KEEP=['n9','az','sq'];
-function speakName(s){return SQ[s]?SQ[s][0]:/^\d+$/.test(s)?'Number '+s:s.length>1?s:(s===s.toUpperCase()?'Big letter ':'Little letter ')+s.toUpperCase()}
+function speakName(s){return SQ[s]?SQ[s][0]:/^\d+$/.test(s)?'Number '+s:s.length>1?'Let’s write this one together!':(s===s.toUpperCase()?'Big letter ':'Little letter ')+s.toUpperCase()}
 function load(mind,prev){releasePens();hush();
  const str=mode.deck[mode.i];let x=0,y0=1e9,y1=-1e9;
  const g=[...str].map(ch=>{const q=S[ch],dx=x-q.x0;x+=q.x1-q.x0+28;y0=Math.min(y0,q.y0);y1=Math.max(y1,q.y1);return q.st.map(s=>({rev:s.rev,turn:s.turn,o:s.o.map(p=>[p[0]+dx,p[1]])}))});
@@ -750,11 +769,11 @@ function finish(){
  SHAPE=['star','bubble','heart','petal'][Math.floor(Math.random()*4)];if(stars===3)burst(W/2,H*.35,22,330);
  const gag=win?nextGag():'fall';wake2(g,gag);say(GAGS[gag].say);
  const pr=stars===3&&!clips.has('yay')?PRAISE[Math.floor(Math.random()*PRAISE.length)]:'',up=g.str.toUpperCase(),ask1=mode.kind==='ask',w=/^[a-z]$/i.test(g.str)&&(ask1&&ask?.w&&ask.key===g.str?ask.w:wordFor(up)),num=/^\d+$/.test(g.str);
- let line='',html='';const pic=(e,n)=>`<button class="word" data-w="${n}" aria-label="${n}">${e}</button>`;
+ let line='',aloud='',html='';const pic=(e,n)=>`<button class="word" data-w="${n}" aria-label="${n}">${e}</button>`;
  if(w){line=up==='X'?`X is at the end of ${w[0]}`:`${up} is for ${w[0]}`;html=pic(w[1],w[0])}
  else if(SQ[g.str]){line=SQ[g.str][1]+'!';html=pic(SQ[g.str][2],SQ[g.str][1])}
- else if(num){const n=+g.str;bugI=(bugI+1+Math.floor(Math.random()*(BUG.length-1)))%BUG.length;const b=BUG[bugI];line=n===0?`Zero ${b[1]}. They’ve all gone!`:`${n} ${b[n===1?0:1]}`;html=bugs(n)}
- else{line=`You wrote ${g.str}!`;html=`<div class="nm">${glyphs(g.str)}</div>`}
+ else if(num){const n=+g.str;bugI=(bugI+1+Math.floor(Math.random()*(BUG.length-1)))%BUG.length;const b=BUG[bugI];line=n===0?`Zero ${b[1]}. They’ve all gone!`:`${n} ${b[n===1?0:1]}`;if(n>20)aloud=`${n}|${b[1]}`;html=bugs(n)}
+ else{line=`You wrote ${g.str}!`;html=`<div class="nm">${glyphs(g.str)}</div>`;aloud='You wrote it! Clever you!'}
  const tip=stars===2&&acc>.94?'Nearly! Now try to stay in the middle.':TIPS[stars],last=mode.i>=mode.deck.length-1,many=mode.deck.length>1;
  g.card=()=>{if(game!==g||!g.card)return;g.card=null;clearTimeout(g.timer);
   $('winT').textContent=win?line:'';$('pic').innerHTML=win?html:'';$('pic').hidden=$('winT').hidden=!win;
@@ -765,7 +784,7 @@ function finish(){
   $('wAgain').innerHTML=icon('again')+'Again';$('wMoon').innerHTML=icon('moon')+'Night night';$('wMoon').hidden=sitting<8;$('wFrame').innerHTML=icon('frame')+'Frame it';$('wFrame').hidden=!win;
   $('wNext').innerHTML=ask1&&win?icon('gift')+`Give to ${ask?.n||'Snail'}`:ask1?'My garden':last&&!many?icon('home')+'Home':icon('next')+(last?'Play again':'Next');
   $('wAgain').classList.toggle('go',!win);$('wNext').classList.toggle('go',win);
-  show('win');winAt=T_now();const txt=`${pr} ${stars<3?tip:''} ${win?line:''}${sh>0?'. And a new shell for your snail!':''}${nf?`. And ${nf.n.toLowerCase()} has moved into your garden!`:''}`;
+  show('win');winAt=T_now();const txt=[pr,stars<3?tip:'',win?aloud||line:'',sh>0?'And a new shell for your snail!':'',nf?`${nf.n} has moved into your garden!`:''].filter(Boolean).join('|');
   tell(stars===3&&clips.has('yay')?'yay':w?g.str.toLowerCase():'',txt)};
  g.timer=setTimeout(()=>g.card?.(),2700);
 }
@@ -798,7 +817,7 @@ function bugs(n){
 $('pic').onclick=e=>{const b=e.target.closest('button');if(!b)return;b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');b.style.animationDelay='0s';
  if(b.dataset.w){say(b.dataset.w);[0,4,7].forEach((n,i)=>note(pitch(n),i*.07));return}
  const all=$('pic').querySelectorAll('[data-n]');if(!b.classList.contains('seen')){b.classList.add('seen');const n=$('pic').querySelectorAll('.seen').length;note(pitch((n-1)%11));
-  if(n===all.length&&n>1){fanfare();say(`${n}! You counted them all!`)}else say(String(n))}};
+  if(n===all.length&&n>1){fanfare();say(`${n}|You counted them all!`)}else say(String(n))}};
 function next(){if(!mode)return;if(mode.kind==='ask'){const a=ask;openGarden(true);if(a)feed={...a,t:T+.5,i:0,end:0};ask=null;return}
  if(mode.i>=mode.deck.length-1){if(mode.deck.length<2)return goHome();mode.deck=decks[mode.kind]();mode.i=0}else mode.i++;if(KEEP.includes(mode.kind)){st.at[mode.kind]=mode.i;save()}show(null);load()}
 function openGarden(quiet){goHome();garden=true;$('home').hidden=true;$('bar').hidden=false;$('bar').classList.add('g');night=false;$('nightBtn').setAttribute('aria-label','Night time');$('nightBtn').innerHTML=icon('moon');if(quiet===true)return;if(!ask)newAsk();askSay()}
@@ -851,9 +870,9 @@ function drawBook(){
 }
 $('shells').onclick=e=>{const b=e.target.closest('[data-i]');if(b&&!b.disabled){st.shell=+b.dataset.i;save();note(784);const y=$('book').querySelector('.card').scrollTop;drawBook();$('book').querySelector('.card').scrollTop=y}};
 $('bookBtn').onclick=()=>{drawBook();show('book')};
-const OPT=[['dots','Moving dots','Dots that flow the way to draw','On','Off'],['easy','Tracing help','Careful needs a neater line for each star','Easy','Careful'],['voice','Talking','Says each letter and number','On','Off'],['sound','Sound effects','Notes and fanfares','On','Off']];
-function drawSet(){$('opts').innerHTML=OPT.map(([k,n,d,a,b])=>`<div class="opt"><span>${n}<small>${d}</small></span><div class="seg"><button data-o="${k}" data-v="1" aria-pressed="${!!st[k]}">${a}</button><button data-o="${k}" data-v="" aria-pressed="${!st[k]}">${b}</button></div></div>`).join('');$('wipe').textContent='Hold to clear rewards'}
-$('opts').onclick=e=>{const b=e.target.closest('[data-o]');if(b){st[b.dataset.o]=!!b.dataset.v;save();drawSet();dotBtn()}};
+const OPT=[['dots','Moving dots','Dots that flow the way to draw','On','Off'],['easy','Tracing help','Careful needs a neater line for each star','Easy','Careful'],['voice','Talking','Says each letter and number','On','Off'],['who','Narrator','Who does the talking','Lady','Man','lady','man'],['sound','Sound effects','Notes and fanfares','On','Off']];
+function drawSet(){$('opts').innerHTML=OPT.map(([k,n,d,a,b,x=1,y=''])=>`<div class="opt"><span>${n}<small>${d}</small></span><div class="seg"><button data-o="${k}" data-v="${x}" aria-pressed="${x===1?!!st[k]:st[k]!==y}">${a}</button><button data-o="${k}" data-v="${y}" aria-pressed="${x===1?!st[k]:st[k]===y}">${b}</button></div></div>`).join('');$('wipe').textContent='Hold to clear rewards'}
+$('opts').onclick=e=>{const b=e.target.closest('[data-o]');if(b){if(b.dataset.o==='who'){st.who=b.dataset.v;loadVoice();say('Hooray!|Ta-dah! Come and look at this!')}else st[b.dataset.o]=!!b.dataset.v;save();drawSet();dotBtn()}};
 /* grown-up buttons only work when held down, so a tapping toddler can't set them off */
 let hintT=0;
 function hold(b,ms,fn,tip){let t=0;const stop=()=>{if(!t)return;clearTimeout(t);t=0;b.classList.remove('held');if(tip){$('hint').hidden=false;clearTimeout(hintT);hintT=setTimeout(()=>$('hint').hidden=true,1600)}};
