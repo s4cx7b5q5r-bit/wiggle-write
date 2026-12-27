@@ -103,6 +103,7 @@ addEventListener('error',launchError);
 .seg button{background:none;border-radius:18px;padding:6px 16px;font-size:20px;font-weight:800;min-height:48px}
 .seg button[aria-pressed=true]{background:var(--deep);color:#fff}
 #lockBtn{position:relative;overflow:hidden;isolation:isolate}.held::before{content:"";position:absolute;inset:0;background:var(--sun);z-index:-1;transform-origin:bottom;animation:fill var(--ms) linear both}@keyframes fill{from{transform:scaleY(0)}}
+#verBtn{position:absolute;right:max(4px,env(safe-area-inset-right));bottom:env(safe-area-inset-bottom);min-width:76px;height:44px;padding:0 10px;background:none;color:#fff7e2;font-size:14px;font-weight:700;text-align:right;text-shadow:0 1px 3px #3a1d0b}
 #hint{position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:18px;padding:10px 18px;white-space:nowrap;z-index:9}
 @media(orientation:portrait){#tiles{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));max-height:min(860px,68vh)}}
 #bar{position:absolute;inset:0 0 auto;display:flex;gap:12px;align-items:center;pointer-events:none;
@@ -126,6 +127,7 @@ addEventListener('error',launchError);
   <button class="rnd mute" aria-label="Sound on or off"></button>
   <button class="rnd" id="lockBtn" aria-label="Grown-ups, press and hold"></button>
  </div>
+ <button id="verBtn" aria-label="Version. Tap five times to get the newest version"></button>
 </main>
 <div id="hint" role="status" hidden>Grown-ups: press and hold</div>
 
@@ -325,6 +327,7 @@ Z zebra 🦓`.split('\n').map(l=>[l[0],l.slice(2).split(',').map(w=>{const i=w.l
 const seenW={},wordFor=c=>{const a=WORDS[c],b=a.filter(w=>w!==seenW[c]);return seenW[c]=(b.length?b:a)[Math.floor(Math.random()*(b.length||1))]};
 const SHELLS=[{n:'Raspberry',at:0,c:'#e8376f',l:'#fff0f4',p:'swirl'},{n:'Spotty',at:3,c:'#2b9fe0',l:'#fff',p:'spots'},{n:'Stripy',at:8,c:'#ff8a1f',l:'#7a2c00',p:'stripes'},{n:'Starry',at:15,c:'#5a35b8',l:'#ffe45c',p:'stars'},{n:'Rainbow',at:25,c:'#ff4d5e',l:'#fff',p:'rainbow'},{n:'Golden',at:40,c:'#ffc61a',l:'#a86b00',p:'crown'},{n:'Melon',at:55,c:'#2f9e44',l:'#17360f',p:'melon'},{n:'Cupcake',at:75,c:'#ff9ecb',l:'#fff',p:'cake'},{n:'Disco',at:100,c:'#8c94a8',l:'#fff',p:'disco'},{n:'Galaxy',at:130,c:'#1b1550',l:'#ffe45c',p:'galaxy'}];
 const PRAISE=['Brilliant!','Super snailing!','Lovely writing!','Hooray!','Wowzers!','Look at that!','Top wiggling!','Give yourself a clap!','Fantastic!','High five!'];
+const VER='1.0.0';
 const TIPS=['','Good try! Again, nice and slowly.','Nearly! Have another go at the muddy bits.','Right on the path!'];
 const UP='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''),STEP=1.5;
 
@@ -995,7 +998,7 @@ function drawSet(){$('opts').innerHTML=OPT.map(([k,n,d,a,b])=>`<div class="opt">
 $('opts').onclick=e=>{const b=e.target.closest('[data-o]');if(b){st[b.dataset.o]=!!b.dataset.v;save();drawSet();dotBtn()}};
 /* grown-up buttons only work when held down, so a tapping toddler can't set them off */
 let hintT=0;
-function hold(b,ms,fn,tip){let t=0;const stop=()=>{if(!t)return;clearTimeout(t);t=0;b.classList.remove('held');if(tip){$('hint').hidden=false;clearTimeout(hintT);hintT=setTimeout(()=>$('hint').hidden=true,1600)}};
+function hold(b,ms,fn,tip){let t=0;const stop=()=>{if(!t)return;clearTimeout(t);t=0;b.classList.remove('held');if(tip&&!verBusy){$('hint').textContent=hintText;$('hint').hidden=false;clearTimeout(hintT);hintT=setTimeout(()=>$('hint').hidden=true,1600)}};
  addEventListener('blur',stop);addEventListener('pagehide',stop);document.addEventListener('visibilitychange',stop);b.addEventListener('lostpointercapture',stop);b.style.setProperty('--ms',ms+'ms');b.addEventListener('pointerdown',()=>{if(t)return;b.classList.add('held');t=setTimeout(()=>{t=0;b.classList.remove('held');fn()},ms)});
  for(const n of['pointerup','pointerleave','pointercancel'])b.addEventListener(n,stop);b.addEventListener('keyup',stop);b.addEventListener('blur',stop);b.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.repeat){e.preventDefault();b.dispatchEvent(new Event('pointerdown'))}})}
 hold($('lockBtn'),1800,()=>{drawSet();show('set')},true);
@@ -1034,6 +1037,25 @@ $('home').addEventListener('pointerdown',e=>{if(e.target.closest('button'))retur
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{stopRecording();hush();document.activeElement?.blur();show(null)});
 $('nameGo').onclick=()=>{const v=$('nameIn').value.normalize('NFD').replace(/[^A-Za-z]/g,'').slice(0,8);if(!v){$('nameIn').focus();return}st.name=v;save();$('nameIn').blur();drawHome();begin('name',v)};
 $('nameIn').onkeydown=e=>{if(e.key==='Enter')$('nameGo').click()};
+/* five quick taps on the version number fetch the newest game. Progress and recordings are never touched */
+const hintText=$('hint').textContent;
+function note(m,ms=3500){$('hint').textContent=m;$('hint').hidden=false;clearTimeout(hintT);if(ms)hintT=setTimeout(()=>{$('hint').hidden=true;$('hint').textContent=hintText},ms)}
+let verTaps=0,verLast=0,verBusy=false;
+async function freshen(){verBusy=true;note('Looking for the newest version',0);
+ const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),15000);
+ try{
+  const res=await fetch('./?fresh='+Date.now(),{cache:'no-store',signal:ctl.signal}),page=res.ok?await res.clone().text():'';
+  if(!page.includes("const KEY='snail-trail-v1'"))throw Error('not the game');
+  if('serviceWorker'in navigator&&window.caches){
+   const reg=await navigator.serviceWorker.getRegistration();
+   if(reg){const box=await caches.open('wiggle-write-main-1');await box.put(reg.scope,new Response(page,{headers:{'Content-Type':'text/html; charset=utf-8'}}));await Promise.race([reg.update().catch(()=>{}),new Promise(k=>setTimeout(k,4000))])}
+  }
+  try{sessionStorage.setItem('wiggle-fresh',VER)}catch(e){}
+  location.reload();
+ }catch(e){verBusy=false;note('No luck. Check the internet and try again')}finally{clearTimeout(to)}}
+$('verBtn').textContent='v'+VER;
+$('verBtn').onclick=()=>{if(verBusy)return;const n=performance.now();verTaps=n-verLast<1500?verTaps+1:1;verLast=n;if(verTaps>=5){verTaps=0;freshen()}else if(verTaps>1)note((5-verTaps)+' more to get the newest version',1500)};
+try{const was=sessionStorage.getItem('wiggle-fresh');if(was){sessionStorage.removeItem('wiggle-fresh');setTimeout(()=>note(was===VER?'You have the newest version, v'+VER:'Updated to v'+VER),900)}}catch(e){}
 const dotBtn=()=>$('dotBtn').setAttribute('aria-pressed',st.dots);
 $('dotBtn').onclick=()=>{st.dots=!st.dots;if(game&&st.dots)game.blind=false;save();dotBtn()};
 $('homeBtn').onclick=goHome;$('sayBtn').onclick=()=>garden?(night?say('Shhh! They’re sleeping'):askSay()):game&&tell(game.str.toLowerCase(),speakName(game.str));$('nightBtn').onclick=()=>setNight(!night);$('wMoon').onclick=()=>{openGarden(true);ask=null;setNight(true)};
