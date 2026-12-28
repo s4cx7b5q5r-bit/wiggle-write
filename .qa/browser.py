@@ -33,8 +33,9 @@ for w,h in [(820,1156),(1180,796),(780,402),(402,780)]:
  blocked=E('''[...document.querySelectorAll('button')].filter(b=>b.offsetWidth).filter(b=>{let r=b.getBoundingClientRect();return !b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}).map(b=>b.id)''');assert not blocked,(w,blocked)
 
  tap('t-n9');wait(140);tap('homeBtn')
-tap('families');p.locator('#sets button').first.tap();tap('homeBtn')
-tap('mission');tap('homeBtn');tap('team');tap('homeBtn')
+tap('moreBtn');wait(500);tap('families');wait(500);p.locator('#sets button').first.tap();tap('homeBtn')
+tap('mission');wait(3000);assert not p.locator('#puzzleHint').is_hidden();tap('homeBtn')
+for k in ['team','duoBtn','t-sq','t-n99','t-mix']:tap('moreBtn');wait(500);tap(k);wait(200);tap('homeBtn')
 move="""([start,end,x=201,step=5])=>{let ev=(type,y)=>cv.dispatchEvent(new PointerEvent('pointer'+type,{pointerId:7,pointerType:'touch',clientX:x,clientY:y,bubbles:true}));ev('down',start);if(step)for(let y=start+step;y<=end;y+=step)ev('move',y);ev('up',end)}"""
 tap('t-n9')
 for y in range(156,645,55):E(move,[y,y,201,0])
