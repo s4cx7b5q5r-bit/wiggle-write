@@ -42,6 +42,11 @@ for y in range(156,645,55):E(move,[y,y,201,0])
 assert not E('localStorage["snail-trail-v1"]')
 tap('againBtn');E(move,[145,365]);tap('homeBtn');p.reload();ready();tap('resume');E(move,[365,628]);wait(3000)
 assert E('JSON.parse(localStorage["snail-trail-v1"]).best["1"]')==3
+# the Pencil wins over a resting hand, and is counted on its own
+E("""async()=>{document.getElementById('t-pick').click();pickSeg.children[1].click();pickGrid.querySelector('[data-s="1"]').click();await new Promise(r=>setTimeout(r,300));
+let ev=(type,id,t,x,y)=>cv.dispatchEvent(new PointerEvent('pointer'+type,{pointerId:id,pointerType:t,clientX:x,clientY:y,width:t=='pen'?1:26,height:t=='pen'?1:26,bubbles:true}));
+ev('down',9,'touch',208,152);for(let y=152;y<200;y+=6)ev('move',9,'touch',212,y);ev('down',1,'pen',201,145);for(let y=145;y<=628;y+=5){ev('move',1,'pen',201,y);ev('move',9,'touch',240,y+30)}ev('up',1,'pen',201,628);ev('up',9,'touch',240,650)}""")
+wait(300);pen=E('JSON.parse(localStorage["snail-trail-v1"])');assert pen['pen']['tr']['1']==[1,3] and pen['tr']['1']==[1,3] and pen['pencil'],pen
 p.reload();ready()
 for _ in range(5):tap('verBtn')
 wait(900);print('refresh',E('hint.innerText'),E('navigator.serviceWorker.controller?.scriptURL'))
